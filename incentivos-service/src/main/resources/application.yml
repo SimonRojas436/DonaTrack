@@ -1,0 +1,107 @@
+# ===================================================================
+# CONFIGURACIÓN GENERAL DEL SERVIDOR Y APLICACIÓN
+# ===================================================================
+
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: incentivos-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:prod} # Por defecto arranca en 'dev'
+  threads:
+    virtual:
+      enabled: true
+
+# ===================================================================
+# OBSERVABILIDAD, MÉTRICAS Y TRAZAS (Actuator / Prometheus / Zipkin)
+# ===================================================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus,metrics"
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: "${ZIPKIN_URL:http://localhost:9411/api/v2/spans}"
+
+# ===================================================================
+# SEGURIDAD Y AUTENTICACIÓN (JWT)
+# ===================================================================
+
+jwt:
+  secret: ${JWT_SECRET}
+
+# ===================================================================
+# CONFIGURACIÓN DE EVENTOS Y RUTAS
+# ===================================================================
+
+tpa:
+  exchange:
+    name: tpa.exchange
+
+  # Colas propias:
+  incentivos:
+    queues:
+      hitos: incentivos.queue.hitos
+      rankings: incentivos.queue.rankings
+      donaciones: incentivos.queue.donaciones
+      autenticacion: incentivos.queue.autenticacion
+
+  # Routing Keys (tanto para consumir como para publicar)
+  routing-keys:
+    # Eventos ENTRANTES
+    donante-creado: donaciones.donante.creado
+    donacion-creada: donaciones.donacion.creada
+    donacion-entregada: donaciones.donacion.entregada
+    usuario-credenciales-generadas: autenticacion.usuario.credenciales-generadas
+    # Eventos SALIENTES
+    mision-cumplida: incentivos.mision.cumplida
+    categoria-cambio: incentivos.categoria.cambio
+
+# ===================================================================
+# RATE LIMITING (Bucket4j)
+# ===================================================================
+
+rate-limiting:
+  capacity: 60
+  duration-minutes: 1
+
+# ===================================================================
+# REGISTRO EN SERVICE REGISTRY (Eureka Client)
+# ===================================================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+# ===================================================================
+# LOGS (Silenciar stack traces de infraestructura offline en local)
+# ===================================================================
+
+logging:
+  level:
+    zipkin2.reporter: ERROR
+    com.netflix.discovery: OFF
+    com.netflix.eureka: OFF

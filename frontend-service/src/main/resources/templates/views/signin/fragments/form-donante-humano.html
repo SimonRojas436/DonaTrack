@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<form th:fragment="formDonanteHumano" th:action="@{/signin/humano}" method="post" id="formDonanteHumano" novalidate>
+
+    <div th:replace="~{common/fragments/form-field :: formField(
+        label='Nombre completo*', name='nombre', type='text', value=null,
+        placeholder='Juan Pérez', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+
+    <div class="row g-2 mb-3">
+        <div class="col-12 col-sm-6">
+            <div th:replace="~{common/fragments/form-field :: formField(
+                label='Fecha de Nacimiento*', name='fechaDeNacimiento', type='date', value=null,
+                placeholder=null, required=true, helpText=null, errorMessage=null, step=null, min=null, max=${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}
+            )}"></div>
+        </div>
+        <div class="col-12 col-sm-6">
+            <label for="genero" class="form-label fw-semibold text-dark small mb-1">Género*</label>
+            <select id="genero" name="genero" class="form-select form-control-donatrack" required>
+                <option value="" disabled selected>Seleccioná género</option>
+                <option th:each="g : ${generos}"
+                        th:value="${g.codigo}"
+                        th:text="${g.descripcion}">M</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-2 mb-3">
+        <!-- TIPO DE DOCUMENTO -->
+        <div class="col-12 col-sm-5">
+            <label for="tipoDocumentoHumano" class="form-label fw-semibold text-dark small mb-1">Tipo Doc.*</label>
+            <input type="text" id="tipoDocumentoHumanoDisplay" class="form-control form-control-donatrack bg-light text-muted" value="DNI" readonly>
+            <input type="hidden" id="tipoDocumentoHumano" name="tipoDocumento" value="DNI">
+        </div>
+        <div class="col-12 col-sm-7">
+            <div th:replace="~{common/fragments/form-field :: formField(
+                label='Documento*', name='documento', type='text', value=null,
+                placeholder='12345678', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+            )}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{common/fragments/form-field :: formField(
+        label='Dirección*', name='direccion', type='text', value=null,
+        placeholder='Av. Medrano 951, CABA', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+
+    <div class="row g-2 mb-3">
+        <div class="col-12 col-sm-6">
+            <div th:replace="~{common/fragments/form-field :: formField(
+                label='Email*', name='email', type='email', value=null,
+                placeholder='ejemplo@dominio.com', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+            )}"></div>
+        </div>
+        <div class="col-12 col-sm-6">
+            <div th:replace="~{common/fragments/form-field :: formField(
+                label='Teléfono', name='telefono', type='tel', value=null,
+                placeholder='+54 11 5555-5555', required=false, helpText=null, errorMessage=null, step=null, min=null, max=null
+            )}"></div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label for="medioContactoHumano" class="form-label fw-semibold text-dark small mb-1">Medio Preferido de Contacto*</label>
+        <select id="medioContactoHumano" name="medioContactoPredeterminado" class="form-select form-control-donatrack" required>
+            <option value="" disabled selected>Seleccioná un medio</option>
+            <option th:each="mc : ${mediosContacto}"
+                    th:value="${mc.codigo}"
+                    th:text="${mc.descripcion}">EMAIL</option>
+        </select>
+    </div>
+
+    <div th:replace="~{common/fragments/form-field :: formField(
+        label='Contraseña*', name='password', type='password', value=null,
+        placeholder='Mínimo 8 caracteres', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+    <div id="password-error-humano" class="small text-danger mt-1 d-none">
+        La contraseña debe tener al menos 8 caracteres.
+    </div>
+
+    <div th:replace="~{common/fragments/button :: button(
+        text='Registrarme como Donante', href=null, icon='bi-person-check-fill', type='submit', customClass='w-100 touch-target'
+    )}"></div>
+</form>
+</html>

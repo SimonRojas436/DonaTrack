@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/auth-layout :: auth-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Iniciar Sesión - DonaTrack</title>
+</head>
+<body>
+<main class="w-100 py-5">
+    <div class="container px-3">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-sm-5 bg-white">
+                    <div class="text-center mb-4">
+                        <h1 class="h3 fw-bold text-dark mb-1">Iniciar Sesión</h1>
+                        <p class="text-muted small">Ingrese sus credenciales para acceder a la plataforma</p>
+                    </div>
+
+                    <!-- ALERTA DE CREDENCIALES INVALIDAS -->
+                    <th:block th:with="
+                        mensaje=${mensaje != null ? mensaje : (param.error != null ? 'Correo o contraseña incorrectos.' : null)},
+                        tipoMensaje=${tipoMensaje != null ? tipoMensaje : 'danger'}">
+                        <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+                    </th:block>
+
+                    <form th:action="@{/login}" method="post" novalidate>
+
+                        <!-- CORREO -->
+                        <div th:replace="~{common/fragments/form-field :: formField(
+                            label='Correo',
+                            name='email',
+                            type='email',
+                            value=${email},
+                            placeholder='ejemplo@dominio.com',
+                            required=true,
+                            helpText=null,
+                            errorMessage=null,
+                            step=null,
+                            min=null,
+                            max=null
+                        )}"></div>
+
+                        <!-- CONTRASEÑA -->
+                        <div th:replace="~{common/fragments/form-field :: formField(
+                            label='Contraseña',
+                            name='password',
+                            type='password',
+                            value=null,
+                            placeholder='••••••••',
+                            required=true,
+                            helpText=null,
+                            errorMessage=null,
+                            step=null,
+                            min=null,
+                            max=null
+                        )}"></div>
+
+                        <!-- BOTÓN | INGRESAR -->
+                        <div class="mt-4">
+                            <th:block th:replace="~{common/fragments/button :: button(
+                                text='Ingresar',
+                                href=null,
+                                icon='bi-box-arrow-in-right',
+                                type='submit',
+                                customClass='btn-primary w-100 touch-target'
+                            )}"></th:block>
+                        </div>
+
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="text-muted small mb-0">
+                            ¿No tienes una cuenta?
+                            <a th:href="@{/signin}" class="text-primary fw-semibold text-decoration-none">Registrate acá</a>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

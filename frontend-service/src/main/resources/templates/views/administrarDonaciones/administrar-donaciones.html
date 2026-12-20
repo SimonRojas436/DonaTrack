@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Donaciones Segmentadas - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+
+                <!-- 1. CABECERA -->
+                <div th:replace="~{common/fragments/page-header :: pageHeader(
+                    badgeText='Administración',
+                    badgeIcon='bi-shield-check',
+                    title='Gestión de Donaciones Segmentadas',
+                    description='Marcar donaciones segmentadas como vencidas.',
+                    centered=false
+                )}"></div>
+
+                <!-- 2. ALERTA GLOBAL UNIFICADA -->
+                <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+                <!-- 3. PESTAÑAS (SEGMENTED CONTROL) -->
+                <div class="d-flex mb-4">
+                    <div class="dt-segmented-control">
+                        <ul class="nav nav-pills" id="donacionesTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active"
+                                        id="pendientes-tab"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#pendientes-panel"
+                                        type="button"
+                                        role="tab">
+                                    <i class="bi bi-box-seam me-2"></i>Donaciones a Vencer
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link"
+                                        id="fallidas-tab"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#fallidas-panel"
+                                        type="button"
+                                        role="tab">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>Donaciones a Replanificar
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 4. CONTENIDO DE LAS PESTAÑAS -->
+                <div class="tab-content" id="donacionesTabsContent">
+
+                    <!-- TAB 1: DONACIONES A VENCER -->
+                    <div class="tab-pane fade show active" id="pendientes-panel" role="tabpanel">
+                        <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold text-dark mb-0">Donaciones a Vencer</h5>
+                                <span class="badge bg-primary text-white px-3 py-2 rounded-pill fw-semibold" th:text="|Total: ${totalElementos}|">Total: 0</span>
+                            </div>
+                            <div th:replace="~{views/administrarDonaciones/fragments/vencidas-table :: vencidasTable(
+                                donacionesList=${donaciones},
+                                accionUrl='/dashboard-admin/administrar-donaciones/vencer',
+                                botonTexto='Marcar Vencida',
+                                botonIcono='bi-clock-history',
+                                botonVariant='btn-warning',
+                                servicioCaido=${donacionesCaidas}
+                            )}"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: DONACIONES FALLIDAS / A REPLANIFICAR -->
+                    <div class="tab-pane fade" id="fallidas-panel" role="tabpanel">
+                        <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold text-dark mb-0">Donaciones a Replanificar</h5>
+                                <span class="badge bg-primary text-white px-3 py-2 rounded-pill fw-semibold" th:text="|Total: ${totalElementosFallidas}|">Total: 0</span>
+                            </div>
+                            <div th:replace="~{views/administrarDonaciones/fragments/fallidas-table :: fallidasTable(
+                                donacionesList=${donacionesFallidas},
+                                accionUrl='/dashboard-admin/administrar-donaciones/replanificar',
+                                botonTexto='Replanificar',
+                                botonIcono='bi-arrow-clockwise',
+                                botonVariant='btn-success',
+                                servicioCaido=${donacionesCaidas}
+                            )}"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 5. BOTÓN VOLVER -->
+                <div class="text-center pt-4">
+                    <a th:href="@{/dashboard-admin}" class="btn btn-donatrack-outline touch-target justify-content-center">
+                        <i class="bi bi-arrow-left me-2"></i>Volver al Panel Admin
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

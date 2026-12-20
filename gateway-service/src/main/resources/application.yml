@@ -1,0 +1,90 @@
+# ===================================================================
+# CONFIGURACIÓN GENERAL Y APLICACIÓN
+# ===================================================================
+
+server:
+  port: ${SERVER_PORT:8090}
+
+spring:
+  application:
+    name: gateway-service
+  threads:
+    virtual:
+      enabled: true
+
+# ===================================================================
+# ENRUTAMIENTO DE MICROSERVICIOS (Spring Cloud Gateway)
+# ===================================================================
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: donaciones-service
+              uri: lb://donaciones-service
+              predicates:
+                - Path=/servicio-donaciones/**
+            - id: notificaciones-service
+              uri: lb://notificaciones-service
+              predicates:
+                - Path=/servicio-notificaciones/**
+            - id: incentivos-service
+              uri: lb://incentivos-service
+              predicates:
+                - Path=/servicio-incentivos/**
+            - id: logistica-service
+              uri: lb://logistica-service
+              predicates:
+                - Path=/servicio-logistica/**
+            - id: autenticacion-service
+              uri: lb://autenticacion-service
+              predicates:
+                - Path=/servicio-autenticacion/**
+
+# ===================================================================
+# OBSERVABILIDAD, MÉTRICAS Y TRAZAS (Actuator / Prometheus / Zipkin)
+# ===================================================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus,metrics"
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: "${ZIPKIN_URL:http://localhost:9411/api/v2/spans}"
+
+# ===================================================================
+# SEGURIDAD Y JWT
+# ===================================================================
+
+jwt:
+  secret: ${JWT_SECRET}
+
+# ===================================================================
+# REGISTRO EN SERVICE REGISTRY (Eureka Client)
+# ===================================================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true

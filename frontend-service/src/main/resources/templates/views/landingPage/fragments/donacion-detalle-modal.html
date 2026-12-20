@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="donacionDetalleModal(donacion)">
+  <div class="modal fade"
+       th:id="|modalDetalleDonacion-${donacion.id}|"
+       tabindex="-1"
+       th:aria-labelledby="|modalLabel-${donacion.id}|"
+       aria-hidden="true"
+       th:with="ultimoCambio=${!#lists.isEmpty(donacion.cambiosEstado) ? donacion.cambiosEstado[donacion.cambiosEstado.size() - 1] : null}">
+
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+
+        <!-- CABECERA OSCURA -->
+        <div class="modal-header bg-dark text-white border-0 px-4 py-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-white text-dark text-uppercase fw-semibold"
+                    th:text="${donacion.categoria ?: 'Donación'}">Alimentos</span>
+              <span class="small text-white-50"
+                    th:if="${ultimoCambio != null and ultimoCambio.fecha != null}"
+                    th:text="${ultimoCambio.fecha}">2026-10-20</span>
+            </div>
+            <h5 class="modal-title fw-bold mb-0"
+                th:id="|modalLabel-${donacion.id}|"
+                th:text="${donacion.subcategoria ?: 'Detalle de Entrega'}">Fideos</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <!-- CUERPO DEL MODAL -->
+        <div class="modal-body p-4 bg-white">
+
+          <!-- Estado de auditoría -->
+          <div class="d-flex align-items-center justify-content-between bg-light border rounded-3 px-3 py-2 mb-4">
+            <span class="small fw-semibold text-secondary">Estado de entrega</span>
+            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">
+              <i class="bi bi-check-circle-fill me-1"></i>
+              <span th:text="${donacion.estado != null ? #strings.replace(donacion.estado, '_', ' ') : 'ENTREGADA'}">ENTREGADA</span>
+            </span>
+          </div>
+
+          <!-- INSUMOS INCLUIDOS CON DETALLE -->
+          <div th:if="${!#lists.isEmpty(donacion.bienes)}">
+            <h6 class="small fw-bold text-uppercase text-muted mb-3">Insumos incluidos</h6>
+
+            <div class="d-flex flex-column gap-3">
+              <div th:each="bien : ${donacion.bienes}"
+                   class="border rounded-4 p-3 bg-light">
+
+                <div class="d-flex align-items-start gap-3">
+                  <!-- Miniatura de foto o ícono -->
+                  <img th:if="${bien.urlFoto != null and !bien.urlFoto.isEmpty()}"
+                       th:src="${bien.urlFoto}"
+                       th:alt="${bien.nombre}"
+                       class="rounded-3 border bg-white object-fit-cover flex-shrink-0"
+                       style="width: 60px; height: 60px;" />
+
+                  <div th:unless="${bien.urlFoto != null and !bien.urlFoto.isEmpty()}"
+                       class="rounded-3 border bg-white d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                       style="width: 60px; height: 60px;">
+                    <i class="bi bi-box-seam fs-4 text-primary opacity-75"></i>
+                  </div>
+
+                  <!-- Info principal del bien -->
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex align-items-start justify-content-between gap-2">
+                      <div class="fw-bold text-dark" th:text="${bien.nombre}">Fideos Secos</div>
+                      <span class="badge bg-dark rounded-pill px-3 py-1 fw-semibold flex-shrink-0"
+                            th:text="${bien.cantidad + ' ' + #strings.toLowerCase(bien.unidadMedida ?: 'unid.')}">
+                        100 paquetes
+                      </span>
+                    </div>
+
+                    <div class="small text-muted"
+                         th:if="${bien.perecedera and bien.marca != null and !bien.marca.isEmpty()}"
+                         th:text="${bien.marca}">Lucchetti</div>
+
+                    <p class="small text-secondary mb-0 mt-1"
+                       th:if="${bien.descripcion != null and !bien.descripcion.isEmpty()}"
+                       th:text="${bien.descripcion}">Paquetes de fideos tallarines 500g</p>
+                  </div>
+                </div>
+
+                <!-- Etiquetas de detalle del bien (Condición, Vencimiento, Peso) -->
+                <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top"
+                     th:if="${bien.estado != null or bien.fechaDeVencimiento != null or bien.pesoKg > 0}">
+
+                  <span th:if="${bien.estado != null}"
+                        class="badge bg-white text-dark border rounded-pill fw-normal px-2 py-1">
+                    <i class="bi bi-tag me-1 text-primary"></i>
+                    Condición: <strong th:text="${#strings.toUpperCase(#strings.substring(bien.estado, 0, 1)) + #strings.toLowerCase(#strings.substring(bien.estado, 1))}">Nuevo</strong>
+                  </span>
+
+                  <span th:if="${bien.fechaDeVencimiento != null}"
+                        class="badge bg-white text-dark border rounded-pill fw-normal px-2 py-1">
+                    <i class="bi bi-calendar-event me-1 text-primary"></i>
+                    Vto: <strong th:text="${bien.fechaDeVencimiento}">2027-12-31</strong>
+                  </span>
+
+                  <span th:if="${bien.pesoKg > 0}"
+                        class="badge bg-white text-dark border rounded-pill fw-normal px-2 py-1">
+                    <i class="bi bi-box me-1 text-primary"></i>
+                    Peso: <strong th:text="${bien.pesoKg + ' kg'}">50.0 kg</strong>
+                  </span>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- PIE DEL MODAL -->
+        <div class="modal-footer border-0 bg-light px-4 py-3">
+          <button type="button" class="btn btn-dark w-100 rounded-pill fw-semibold" data-bs-dismiss="modal">
+            Cerrar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

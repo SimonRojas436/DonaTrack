@@ -1,0 +1,148 @@
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+  <title>Ranking de Donantes - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+  <div class="container px-lg-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-xl-9">
+
+        <!-- HEADER & BUSCADOR -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+          <div>
+            <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill fw-semibold mb-2">
+                <i class="bi bi-trophy-fill me-1"></i> Gamificación & Reconocimientos
+            </span>
+            <h1 class="display-6 fw-bold text-dark mb-0">Tabla de Liderazgo</h1>
+            <p class="text-muted small mb-0"
+               th:text="|Donantes destacados de UTN Solidaria • ${ranking.periodo != null ? ranking.periodo : 'Sin Período'}|">
+              Donantes destacados de UTN Solidaria
+            </p>
+          </div>
+
+          <!-- BUSCADOR POR PERÍODO -->
+          <th:block th:replace="~{common/fragments/period-selector :: periodSelector(
+              actionUrl='/dashboard-admin/rankings',
+              currentPeriod=${periodoBuscado}
+          )}"></th:block>
+        </div>
+
+        <!-- ALERTA DE MENSAJE GLOBAL -->
+        <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+        <!-- ALERTA FILTRO ACTIVO (DINÁMICA) -->
+        <div th:if="${periodoBuscado != null and tipoMensaje != 'danger'}"
+             class="alert border-0 shadow-sm rounded-3 d-flex justify-content-between align-items-center mb-4"
+             th:classappend="${ranking.posiciones != null and !ranking.posiciones.isEmpty() ? 'alert-info' : 'alert-danger'}">
+          <span class="small">
+            <i class="bi me-2" th:classappend="${ranking.posiciones != null and !ranking.posiciones.isEmpty() ? 'bi-info-circle-fill' : 'bi-exclamation-triangle-fill'}"></i>
+
+            <span th:if="${ranking.posiciones != null and !ranking.posiciones.isEmpty()}">
+              Mostrando resultados históricos del período <strong th:text="${periodoBuscado}">2026-08</strong>.
+            </span>
+
+            <span th:unless="${ranking.posiciones != null and !ranking.posiciones.isEmpty()}">
+              No se encontraron registros de ranking para el período <strong th:text="${periodoBuscado}">2026-08</strong>.
+            </span>
+          </span>
+
+          <a th:href="@{/dashboard-admin/rankings}" class="btn btn-sm btn-outline-dark fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i>Volver al ranking actual
+          </a>
+        </div>
+
+        <!-- CASO 1: HAY PARTICIPANTES EN EL PODIO (1 O MÁS) -->
+        <th:block th:if="${ranking.posiciones != null and !ranking.posiciones.isEmpty()}">
+          <th:block th:replace="~{views/rankings/fragments/ranking-podium :: rankingPodium(
+              positions=${ranking.posiciones}
+          )}"></th:block>
+        </th:block>
+
+        <!-- CASO 2A: SIN DATOS (SERVICIO ACTIVO) -->
+        <div th:if="${(ranking.posiciones == null or ranking.posiciones.isEmpty()) and tipoMensaje != 'danger'}"
+             class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center mb-4">
+          <i class="bi bi-trophy display-5 d-block text-muted mb-3 opacity-50"></i>
+          <h2 class="h5 fw-bold text-dark mb-1">Sin datos para este período</h2>
+          <p class="text-muted small mb-0">
+            No se registraron misiones ni donaciones en el período seleccionado.
+          </p>
+        </div>
+
+        <!-- CASO 2B: SERVICIO CAÍDO (NUBECITA) -->
+        <div th:if="${(ranking.posiciones == null or ranking.posiciones.isEmpty()) and tipoMensaje == 'danger'}"
+             class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center mb-4">
+          <i class="bi bi-cloud-slash display-5 d-block text-muted mb-3 opacity-50"></i>
+          <h2 class="h5 fw-bold text-dark mb-1">No se pudo cargar el ranking</h2>
+          <p class="text-muted small mb-0">
+            No se pudo establecer conexión con el servicio de incentivos en este momento.
+          </p>
+        </div>
+
+        <!-- OTROS PUESTOS (>3) -->
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white mb-4"
+             th:if="${ranking.posiciones != null and ranking.posiciones.size() > 3}">
+          <h2 class="h6 fw-bold text-muted text-uppercase mb-3 px-2">Otras Posiciones</h2>
+
+          <div class="d-flex flex-column gap-1">
+            <th:block th:each="pos : ${ranking.posiciones}" th:if="${pos.posicion > 3}">
+              <th:block th:replace="~{views/rankings/fragments/ranking-row :: rankingRow(
+                  posicion=${pos.posicion},
+                  nombre=${pos.nombreDonante},
+                  misiones=${pos.cantidadMisiones},
+                  esUsuarioActual=${user != null and pos.nombreDonante == user.nombre}
+              )}"></th:block>
+            </th:block>
+          </div>
+        </div>
+
+        <!-- HISTORIAL DE RANKINGS ANTERIORES -->
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white">
+          <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+            <div>
+              <h2 class="h6 fw-bold text-dark text-uppercase mb-0">
+                <i class="bi bi-clock-history me-2 text-secondary"></i>Historial Registrado
+              </h2>
+              <span class="text-muted small">Consultá el top 3 de meses pasados</span>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary rounded-3"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#historialRankings"
+                    aria-expanded="false"
+                    aria-controls="historialRankings">
+              <i class="bi bi-chevron-down me-1"></i> Desplegar
+            </button>
+          </div>
+
+          <div class="collapse" id="historialRankings">
+            <div class="d-flex flex-column gap-2 pt-2">
+              <div class="text-muted small py-2 text-center"
+                   th:if="${#lists.isEmpty(historicos) and tipoMensaje != 'danger'}">
+                No hay rankings históricos registrados en el sistema.
+              </div>
+
+              <div class="text-muted small py-2 text-center"
+                   th:if="${#lists.isEmpty(historicos) and tipoMensaje == 'danger'}">
+                <i class="bi bi-cloud-slash me-1"></i> No se pudieron cargar los rankings históricos.
+              </div>
+
+              <th:block th:each="hist : ${historicos}">
+                <th:block th:replace="~{views/rankings/fragments/historical-ranking-card :: historicalRankingCard(
+                    ranking=${hist}
+                )}"></th:block>
+              </th:block>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

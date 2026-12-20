@@ -1,0 +1,102 @@
+# ===================================================================
+# CONFIGURACIÓN DEL SERVIDOR Y APLICACIÓN
+# ===================================================================
+
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: autenticacion-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:prod} # Perfil activo por defecto
+  threads:
+    virtual:
+      enabled: true
+
+# ===================================================================
+# OBSERVABILIDAD, MÉTRICAS Y TRAZAS (Actuator / Prometheus / Zipkin)
+# ===================================================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus,metrics"
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: "${ZIPKIN_URL:http://localhost:9411/api/v2/spans}"
+
+# ===================================================================
+# SEGURIDAD Y JWT
+# ===================================================================
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiration-ms: 604800000 # 1800000 # 30 minutos
+  refresh-token-expiration-ms: 604800000 # 7 días
+
+# ===================================================================
+# CONFIGURACIÓN DE EVENTOS Y RUTAS (TPA & BROKER)
+# ===================================================================
+
+tpa:
+  exchange:
+    name: tpa.exchange
+
+  # Colas propias
+  autenticacion:
+    queues:
+      donaciones: autenticacion.queue.donaciones
+
+  # Routing Keys (tanto para consumir como para publicar)
+  routing-keys:
+    # Eventos ENTRANTES
+    donante-importado: donaciones.donante.importado
+    # Eventos SALIENTES
+    usuario-credenciales-generadas: autenticacion.usuario.credenciales-generadas
+
+# ===================================================================
+# RATE LIMITING (Bucket4j)
+# ===================================================================
+
+rate-limiting:
+  capacity: 60
+  duration-minutes: 1
+
+# ===================================================================
+# REGISTRO EN SERVICE REGISTRY (Eureka Client)
+# ===================================================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+# ===================================================================
+# LOGS (Silenciar stack traces de infraestructura offline en local)
+# ===================================================================
+
+logging:
+  level:
+    zipkin2.reporter: ERROR
+    com.netflix.discovery: OFF
+    com.netflix.eureka: OFF

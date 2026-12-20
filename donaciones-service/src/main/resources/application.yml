@@ -1,0 +1,146 @@
+# ===================================================================
+# CONFIGURACIÓN GENERAL Y APLICACIÓN
+# ===================================================================
+
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: donaciones-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:prod} # Perfil activo por defecto
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  rabbitmq:
+    listener:
+      simple:
+        default-requeue-rejected: false
+
+# ===================================================================
+# OBSERVABILIDAD, MÉTRICAS Y TRAZAS (Actuator / Prometheus / Zipkin)
+# ===================================================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus,metrics"
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: "${ZIPKIN_URL:http://localhost:9411/api/v2/spans}"
+
+# ===================================================================
+# SEGURIDAD Y JWT
+# ===================================================================
+
+jwt:
+  secret: ${JWT_SECRET}
+
+# ===================================================================
+# CONFIGURACIÓN DE ALGORITMOS (Matchmaking & Subatendidos)
+# ===================================================================
+
+matchmaking:
+  semantica:
+    peso-textual: 0.4
+    peso-volumen: 0.4
+    peso-tipo: 0.2
+  subatendidos:
+    suavizado: 0.1
+
+# ===================================================================
+# ALMACENAMIENTO DE ARCHIVOS Y FOTOS (Backblaze S3 / AWS S3)
+# ===================================================================
+
+storage:
+  endpoint: ${S3_ENDPOINT:https://s3.us-east-005.backblazeb2.com}
+  region: ${S3_REGION:us-east-005}
+  bucket: ${S3_BUCKET:donatrack-imports}
+  access-key: ${S3_ACCESS_KEY}
+  secret-key: ${S3_SECRET_KEY}
+  public-url: ${STORAGE_PUBLIC_URL:http://localhost:8080/servicio-donaciones}
+
+# ===================================================================
+# MENSAJERÍA Y EVENTOS ASINCRÓNICOS (TPA & BROKER)
+# ===================================================================
+
+tpa:
+  exchange:
+    name: tpa.exchange
+
+  # Colas propias
+  donaciones:
+    queues:
+      logistica: donaciones.queue.logistica
+      importaciones: donaciones.queue.importaciones
+      autenticacion: donaciones.queue.autenticacion
+
+  # Routing Keys (tanto para consumir como para publicar)
+  routing-keys:
+    # Eventos ENTRANTES
+    entrega-preparada: logistica.entrega.preparada
+    entrega-inicio-traslado: logistica.entrega.inicio-traslado
+    entrega-exitosa: logistica.entrega.exitosa
+    entrega-fallida: logistica.entrega.fallida
+    credenciales-generadas: autenticacion.usuario.credenciales-generadas
+
+    # Eventos SALIENTES
+    donante-creado: donaciones.donante.creado
+    donante-importado: donaciones.donante.importado
+    donante-inactivo: donaciones.donante.inactivo
+    beneficiario-creado: donaciones.beneficiario.creado
+    donacion-creada: donaciones.donacion.creada
+    donacion-asignada: donaciones.donacion.asignada
+    donacion-entregada: donaciones.donacion.entregada
+    nueva-importacion: importaciones.importacion.nueva
+
+# ===================================================================
+# RATE LIMITING (Bucket4j)
+# ===================================================================
+
+rate-limiting:
+  capacity: 60
+  duration-minutes: 1
+
+# ===================================================================
+# REGISTRO EN SERVICE REGISTRY (Eureka Client)
+# ===================================================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+# ===================================================================
+# LOGS (Silenciar stack traces de infraestructura offline en local)
+# ===================================================================
+
+logging:
+  level:
+    zipkin2.reporter: ERROR
+    com.netflix.discovery: OFF
+    com.netflix.eureka: OFF

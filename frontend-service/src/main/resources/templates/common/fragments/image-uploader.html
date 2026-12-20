@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Fragmento Reutilizable de Subida de Imagen -->
+<div th:fragment="imageUploader(inputName, label, required, accept)" class="mb-3">
+
+    <!-- Etiqueta de la imagen (opcional) -->
+    <label th:if="${label != null and !#strings.isEmpty(label)}"
+           class="form-label small fw-semibold"
+           th:text="${label}">
+        Foto
+    </label>
+
+    <!-- Campo tipo File con vista previa rápida opcional de Bootstrap -->
+    <input type="file"
+           th:name="${inputName != null ? inputName : 'foto'}"
+           class="form-control form-control-sm rounded-3"
+           th:accept="${accept != null ? accept : 'image/*'}"
+           th:required="${required != null ? required : true}">
+</div>
+
+</body>
+</html>

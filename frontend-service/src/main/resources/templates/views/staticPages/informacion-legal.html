@@ -1,0 +1,113 @@
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Información Legal y Privacidad - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8">
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                    <h1 class="h3 fw-bold text-dark mb-4">Información Legal y Privacidad</h1>
+
+                    <!-- TÉRMINOS DE USO -->
+                    <section class="mb-5">
+                        <h2 class="h5 fw-bold text-dark mb-3">Términos de Uso</h2>
+                        <div class="text-secondary small">
+                            <p class="mb-3">
+                                DonaTrack es una plataforma de trazabilidad de donaciones desarrollada en el marco del proyecto UTN Solidaria.
+                                Al utilizar esta plataforma, usted acepta los siguientes términos y condiciones:
+                            </p>
+                            <ul class="mb-3">
+                                <li>La información proporcionada debe ser veraz y actualizada.</li>
+                                <li>Las donaciones registradas son auditables y sujetas a verificación.</li>
+                                <li>El uso indebido de la plataforma puede resultar en la suspensión de la cuenta.</li>
+                                <li>Las entidades beneficiarias deben confirmar la recepción de donaciones mediante evidencia fotográfica.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- POLÍTICA DE PRIVACIDAD -->
+                    <section class="mb-5">
+                        <h2 class="h5 fw-bold text-dark mb-3">Política de Privacidad</h2>
+                        <div class="text-secondary small">
+                            <p class="mb-3">
+                                DonaTrack se compromete a proteger la privacidad de sus usuarios. Sus datos personales serán utilizados exclusivamente para:
+                            </p>
+                            <ul class="mb-3">
+                                <li>Gestionar el registro y autenticación de usuarios.</li>
+                                <li>Notificar sobre el estado de donaciones y asignaciones.</li>
+                                <li>Generar reportes de trazabilidad y transparencia.</li>
+                                <li>Mejorar la experiencia de usuario en la plataforma.</li>
+                            </ul>
+                            <p class="mb-3">
+                                No compartimos sus datos personales con terceros sin su consentimiento explícito, excepto cuando sea necesario para cumplir con obligaciones legales.
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- DATOS RECOLECTADOS -->
+                    <section class="mb-5">
+                        <h2 class="h5 fw-bold text-dark mb-3">Datos Recolección</h2>
+                        <div class="text-secondary small">
+                            <p class="mb-3">Recolectamos los siguientes tipos de datos:</p>
+                            <ul class="mb-3">
+                                <li><strong>Personas Donantes:</strong> Nombre, documento, dirección, email, teléfono, género, fecha de nacimiento.</li>
+                                <li><strong>Personas Jurídicas:</strong> Razón social, tipo jurídico, rubro, dirección, email, teléfono.</li>
+                                <li><strong>Entidades Beneficiarias:</strong> Razón social, dirección, email, teléfono.</li>
+                                <li><strong>Donaciones:</strong> Descripción, categorías, cantidades, fechas, evidencia fotográfica.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- DERECHOS DEL USUARIO -->
+                    <section class="mb-5">
+                        <h2 class="h5 fw-bold text-dark mb-3">Derechos del Usuario</h2>
+                        <div class="text-secondary small">
+                            <p class="mb-3">Usted tiene derecho a:</p>
+                            <ul class="mb-3">
+                                <li>Acceder, rectificar o eliminar sus datos personales.</li>
+                                <li>Solicitar la portabilidad de sus datos.</li>
+                                <li>Oponerse al tratamiento de sus datos.</li>
+                                <li>Revocar el consentimiento otorgado en cualquier momento.</li>
+                            </ul>
+                            <p class="mb-3">
+                                Para ejercer estos derechos, contacte a: privacidad@dontrack.com
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- CONTACTO -->
+                    <section>
+                        <h2 class="h5 fw-bold text-dark mb-3">Contacto</h2>
+                        <div class="text-secondary small">
+                            <p class="mb-1">Para consultas legales o de privacidad:</p>
+                            <p class="mb-0">
+                                <strong>Email:</strong> legal@dontrack.com<br>
+                                <strong>Dirección:</strong> UTN Sede Medrano, Av. Medrano 951, CABA, Argentina
+                            </p>
+                        </div>
+                    </section>
+
+                </div>
+
+                <div class="text-center">
+                    <th:block th:replace="~{common/fragments/button :: button(
+                        text='Volver al Inicio',
+                        href='/',
+                        icon='bi-arrow-left',
+                        type=null,
+                        customClass='btn-donatrack touch-target'
+                    )}"></th:block>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

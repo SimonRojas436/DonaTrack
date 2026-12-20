@@ -1,0 +1,265 @@
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Gestión de Flota - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+
+        <!-- HEADER -->
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+            <div>
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+                    <i class="bi bi-truck me-1"></i> Logística
+                </span>
+                <h1 class="h3 fw-bold text-dark mb-0">Flota de Camiones</h1>
+            </div>
+
+            <th:block th:replace="~{common/fragments/button :: button(
+                text='Agregar Camión',
+                href=null,
+                icon='bi-plus-lg',
+                type='button',
+                customClass='btn-danger touch-target rounded-3 fw-semibold px-4',
+                dataBsToggle='modal',
+                dataBsTarget='#modalNuevoCamion'
+            )}"></th:block>
+        </div>
+
+        <!-- ALERTA DE MENSAJE GLOBAL -->
+        <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+        <!-- MÉTRICAS -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-4">
+                <th:block th:replace="~{views/camiones/fragments/truck-metric-card :: truckMetricCard(
+                    label='Total Unidades',
+                    value=${estadoFlota != null ? estadoFlota.cantidadTotalCamiones() : 0},
+                    textClass='text-dark'
+                )}"></th:block>
+            </div>
+
+            <div class="col-12 col-sm-4">
+                <th:block th:replace="~{views/camiones/fragments/truck-metric-card :: truckMetricCard(
+                    label='Disponibles',
+                    value=${estadoFlota != null ? estadoFlota.cantidadCamionesDisponibles() : 0},
+                    textClass='text-success'
+                )}"></th:block>
+            </div>
+
+            <div class="col-12 col-sm-4">
+                <th:block th:replace="~{views/camiones/fragments/truck-metric-card :: truckMetricCard(
+                    label='No Disponibles',
+                    value=${estadoFlota != null ? (estadoFlota.cantidadTotalCamiones() - estadoFlota.cantidadCamionesDisponibles()) : 0},
+                    textClass='text-secondary'
+                )}"></th:block>
+            </div>
+        </div>
+
+        <!-- CAMIONES -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light text-center">
+                    <tr>
+                        <th scope="col" class="text-center">Patente</th>
+                        <th scope="col" class="text-center">Capacidad Carga</th>
+                        <th scope="col" class="text-center">Volumen</th>
+                        <th scope="col" class="text-center">Altura</th>
+                        <th scope="col" class="text-center">Última Ubicación</th>
+                        <th scope="col" class="text-center">Estado</th>
+                        <th scope="col" class="text-center">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    <!-- SI NO HAY CAMIONES (SERVICIO ACTIVO SIN DATOS) -->
+                    <tr th:if="${#lists.isEmpty(camiones) and !servicioCaido}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-truck display-6 d-block mb-2 opacity-50"></i>
+                            No hay camiones registrados en la flota.
+                        </td>
+                    </tr>
+
+                    <!-- SI EL SERVICIO ESTÁ CAÍDO (NUBECITA) -->
+                    <tr th:if="${#lists.isEmpty(camiones) and servicioCaido}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-cloud-slash display-6 d-block mb-2 opacity-50"></i>
+                            No se pudieron cargar los camiones de la flota.
+                        </td>
+                    </tr>
+
+                    <!-- SI SÍ HAY CAMIONES -->
+                    <tr th:each="camion : ${camiones}">
+                        <td class="fw-bold text-dark">
+                            <i class="bi bi-truck me-2 text-muted"></i>
+                            <span th:text="${camion.patente}">AB 123 CD</span>
+                        </td>
+
+                        <td th:text="|${camion.capacidadCargaKg} kg|">1500 kg</td>
+                        <td th:text="|${camion.capacidadVolumenM3} m³|">12 m³</td>
+                        <td th:text="|${camion.alturaM} m|">2.5 m</td>
+
+                        <td>
+                            <span th:if="${camion.latitudActual != null and camion.longitudActual != null}" class="small text-muted">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                                <span th:text="|${#numbers.formatDecimal(camion.latitudActual, 1, 4)}, ${#numbers.formatDecimal(camion.longitudActual, 1, 4)}|">-34.5985, -58.4201</span>
+                            </span>
+                            <span th:unless="${camion.latitudActual != null}" class="small text-muted fst-italic">Sin reporte GPS</span>
+                        </td>
+
+                        <!-- ESTADO RESOLVIENDO CON TH:SWITCH -->
+                        <td class="text-center" th:switch="${camion.disponible}">
+                            <!-- CASO DISPONIBLE -->
+                            <th:block th:case="true">
+                                <th:block th:replace="~{common/fragments/status-badge :: statusBadge(
+                                    text='Disponible',
+                                    variant='success',
+                                    icon='bi-check-circle-fill',
+                                    showSpinner=false
+                                )}"></th:block>
+                            </th:block>
+
+                            <!-- CASO NO DISPONIBLE -->
+                            <th:block th:case="false">
+                                <th:block th:replace="~{common/fragments/status-badge :: statusBadge(
+                                    text='No Disponible',
+                                    variant='secondary',
+                                    icon='bi-pause-circle-fill',
+                                    showSpinner=false
+                                )}"></th:block>
+                            </th:block>
+                        </td>
+
+                        <!-- ACCIONES -->
+                        <td class="text-center">
+                            <!-- ELIMINAR -->
+                            <form th:action="@{/dashboard-admin/camiones/{id}/eliminar(id=${camion.id})}" method="post" class="d-inline" onsubmit="return confirm('¿Confirmás dar de baja este camión?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger touch-target px-3 rounded-pill fw-semibold" title="Eliminar camión">
+                                    <i class="bi bi-trash me-1"></i>Eliminar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PAGINACIÓN -->
+            <th:block th:replace="~{common/fragments/pagination :: pagination(
+                baseUrl='/dashboard-admin/camiones',
+                currentPage=${paginaActual},
+                totalPages=${totalPaginas},
+                ariaLabel='Navegación de camiones',
+                marginTopClass='mt-3'
+            )}"></th:block>
+        </div>
+
+    </div>
+
+    <!-- MODAL AGREGAR CAMIÓN -->
+    <div class="modal fade" id="modalNuevoCamion" tabindex="-1" aria-labelledby="modalNuevoCamionLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+
+                <div class="modal-header bg-dark text-white rounded-top-4 p-4">
+                    <h5 class="modal-title h5 fw-bold mb-0" id="modalNuevoCamionLabel">
+                        <i class="bi bi-truck me-2 text-primary"></i>Registrar Nuevo Camión
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <form th:action="@{/dashboard-admin/camiones}" method="post">
+                    <div class="modal-body p-4">
+                        <div th:replace="~{common/fragments/form-field :: formField(
+                            label='Patente*',
+                            name='patente',
+                            type='text',
+                            value=null,
+                            placeholder='Ej: AB 123 CD',
+                            required=true,
+                            helpText=null,
+                            errorMessage=null,
+                            step=null,
+                            min=null,
+                            max=null
+                        )}"></div>
+
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6">
+                                <div th:replace="~{common/fragments/form-field :: formField(
+                                    label='Carga Máxima (Kg)*',
+                                    name='capacidadCargaKg',
+                                    type='number',
+                                    value=null,
+                                    placeholder='Ej: 1500',
+                                    required=true,
+                                    helpText=null,
+                                    errorMessage=null,
+                                    step=null,
+                                    min='1',
+                                    max=null
+                                )}"></div>
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                <div th:replace="~{common/fragments/form-field :: formField(
+                                    label='Volumen (m³)*',
+                                    name='capacidadVolumenM3',
+                                    type='number',
+                                    value=null,
+                                    placeholder='Ej: 12.5',
+                                    required=true,
+                                    helpText=null,
+                                    errorMessage=null,
+                                    step='any',
+                                    min='0.1',
+                                    max=null
+                                )}"></div>
+                            </div>
+                        </div>
+
+                        <div th:replace="~{common/fragments/form-field :: formField(
+                            label='Altura Máxima (Metros)*',
+                            name='alturaM',
+                            type='number',
+                            value=null,
+                            placeholder='Ej: 2.40',
+                            required=true,
+                            helpText=null,
+                            errorMessage=null,
+                            step='any',
+                            min='0.1',
+                            max=null
+                        )}"></div>
+                    </div>
+
+                    <div class="modal-footer bg-light rounded-bottom-4 p-3">
+                        <th:block th:replace="~{common/fragments/button :: button(
+                            text='Cancelar',
+                            href=null,
+                            icon=null,
+                            type='button',
+                            customClass='btn-secondary touch-target rounded-3 px-4',
+                            dataBsDismiss='modal'
+                        )}"></th:block>
+
+                        <th:block th:replace="~{common/fragments/button :: button(
+                            text='Guardar Vehículo',
+                            href=null,
+                            icon=null,
+                            type='submit',
+                            customClass='btn-danger touch-target rounded-3 px-4 fw-semibold'
+                        )}"></th:block>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

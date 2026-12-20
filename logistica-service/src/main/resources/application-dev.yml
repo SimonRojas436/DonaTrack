@@ -1,0 +1,16 @@
+# ===================================================================
+# PERSISTENCIA Y BASE DE DATOS DOCUMENTAL (MongoDB Local)
+# ===================================================================
+
+spring:
+  mongodb:
+    uri: mongodb://localhost:27017/logistica_db_dev
+
+  # ===================================================================
+  # CONFIGURACIÓN LOCAL DE BROKER (RabbitMQ)
+  # ===================================================================
+
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: true # Cambiar a 'true' para consumir eventos localmente

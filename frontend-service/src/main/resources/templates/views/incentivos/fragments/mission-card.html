@@ -1,0 +1,53 @@
+<div th:fragment="missionCard(misionProgreso)" class="col-12 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white transition-all">
+        <div class="d-flex align-items-start gap-3">
+
+            <!-- Ícono dinámico según estado -->
+            <div class="rounded-3 p-3 d-flex align-items-center justify-content-center"
+                 th:classappend="${misionProgreso.completado ? 'bg-success bg-opacity-10 text-success' : 'bg-primary bg-opacity-10 text-primary'}">
+                <i class="bi fs-4" th:classappend="${misionProgreso.completado ? 'bi-check-circle-fill' : 'bi-box-seam-fill'}"></i>
+            </div>
+
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h3 class="h6 fw-bold text-dark mb-0" th:text="${misionProgreso.mision.nombre}">Nombre Misión</h3>
+
+                    <!-- Badge de recompensa asociada -->
+                    <span class="badge bg-light text-dark border rounded-pill px-2 py-1 small ms-2"
+                          th:if="${misionProgreso.mision.insignia != null}">
+                        <i class="bi bi-award-fill text-warning me-1"></i>
+                        <span th:text="${misionProgreso.mision.insignia.nombre}">Recompensa</span>
+                    </span>
+                </div>
+
+                <p class="text-muted small mb-3" th:text="${misionProgreso.mision.descripcion}">Descripción de la misión</p>
+
+                <!-- Barra de Progreso -->
+                <div class="progress mb-2 rounded-pill" style="height: 8px;">
+                    <div class="progress-bar rounded-pill"
+                         th:classappend="${misionProgreso.completado ? 'bg-success' : 'bg-primary'}"
+                         role="progressbar"
+                         th:style="|width: ${misionProgreso.porcentaje()}%|"
+                         th:aria-valuenow="${misionProgreso.porcentaje()}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span class="small fw-semibold"
+                          th:classappend="${misionProgreso.completado ? 'text-success' : 'text-muted'}"
+                          th:text="${misionProgreso.completado ? '¡Completado!' : (misionProgreso.cantidadActual + '/' + misionProgreso.mision.objetivo + ' completado')}">
+                        0/0 completado
+                    </span>
+
+                    <span class="text-muted opacity-75 style-italic" style="font-size: 0.75rem;"
+                          th:if="${misionProgreso.fechaUltimaModificacion != null}">
+                        Actualizado: <span th:text="${#temporals.format(misionProgreso.fechaUltimaModificacion, 'dd/MM/yyyy')}">15/09/2026</span>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

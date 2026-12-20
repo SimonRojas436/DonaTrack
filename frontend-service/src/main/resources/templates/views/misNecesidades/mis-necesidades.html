@@ -1,0 +1,75 @@
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Mis Necesidades - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+
+                <!-- 1. CABECERA -->
+                <div th:replace="~{common/fragments/page-header :: pageHeader(
+                    badgeText='Beneficiario',
+                    badgeIcon='bi-heart-fill',
+                    title='Gestión de Necesidades',
+                    description='Consulta y administra los requerimientos de insumos solicitados para tu organización.',
+                    centered=false
+                )}"></div>
+
+                <!-- 2. ALERTA DE MENSAJE GLOBAL -->
+                <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+                <!-- 3. ENCABEZADO CON CONTADOR Y BOTÓN DE NUEVA NECESIDAD (FRAGMENTADO) -->
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3 px-1">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h2 class="h6 fw-bold text-secondary text-uppercase tracking-wider mb-0">Requerimientos Solicitados</h2>
+                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill shadow-sm"
+                              th:text="|Total: ${totalElementos != null ? totalElementos : 0} necesidades|">Total: 0 necesidades</span>
+                    </div>
+
+                    <!-- Botón Estandarizado de Nueva Necesidad -->
+                    <div th:replace="~{common/fragments/button :: button(
+                        text='Nueva Necesidad',
+                        href=@{/registrar-necesidad},
+                        icon='bi-plus-circle',
+                        type=null,
+                        customClass='btn-success btn-sm rounded-pill px-3 py-2 shadow-sm fw-semibold'
+                    )}"></div>
+                </div>
+
+                <!-- 4. TABLA FRAGMENTADA DE NECESIDADES -->
+                <div th:replace="~{views/misNecesidades/fragments/necesidades-table :: necesidadesTable(
+                    necesidadesList=${necesidades},
+                    servicioCaido=${necesidadesCaidas}
+                )}"></div>
+
+                <!-- 5. PAGINACIÓN REUTILIZABLE -->
+                <div th:replace="~{common/fragments/pagination :: pagination(
+                    baseUrl='/mis-necesidades',
+                    currentPage=${paginaActual},
+                    totalPages=${totalPaginas},
+                    ariaLabel='Paginación de necesidades',
+                    marginTopClass='mt-4 mb-4'
+                )}"></div>
+
+                <!-- 6. BOTÓN VOLVER (FRAGMENTADO) -->
+                <div class="text-center pt-2">
+                    <div th:replace="~{common/fragments/button :: button(
+                        text='Volver al Panel Principal',
+                        href=@{/home},
+                        icon='bi-arrow-left',
+                        type=null,
+                        customClass='btn-donatrack-outline touch-target'
+                    )}"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

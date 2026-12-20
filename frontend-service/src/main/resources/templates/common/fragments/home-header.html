@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="homeHeader" class="p-4 rounded-4 shadow-sm mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-0"
+     th:style="${#authorization.expression('hasRole(''ADMINISTRADOR'')') ? 'background-color: #351e28; color: #ffffff;' : (#authorization.expression('hasRole(''BENEFICIARIO'')') ? 'background-color: #e9f056; color: #202124;' : 'background-color: #d7efff; color: #202124;')}">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <span class="badge bg-white text-dark rounded-pill px-3 py-1 small fw-semibold shadow-sm">
+        <i class="bi me-1" th:classappend="${#authorization.expression('hasRole(''ADMINISTRADOR'')') ? 'bi-shield-check' : (#authorization.expression('hasRole(''BENEFICIARIO'')') ? 'bi-building' : 'bi-heart-fill text-primary')}"></i>
+        <span sec:authorize="hasRole('ADMINISTRADOR')">Panel de Administración</span>
+        <span sec:authorize="hasRole('DONANTE')">Panel de Donante</span>
+        <span sec:authorize="hasRole('BENEFICIARIO')">Panel de Beneficiario</span>
+      </span>
+    </div>
+
+    <h1 class="h4 fw-bold mb-1"
+        th:text="${#authorization.expression('hasRole(''ADMINISTRADOR'')') ? 'Panel de Control General' : 'Panel de Operaciones'}">
+      Panel de Operaciones
+    </h1>
+
+    <p class="small mb-0 opacity-75">
+      <span sec:authorize="hasRole('ADMINISTRADOR')">Gestión centralizada de aportes, logística de flota, algoritmos de asignación e importaciones.</span>
+      <span sec:authorize="hasRole('DONANTE') or hasRole('BENEFICIARIO')">Gestión centralizada de logística comunitaria, envíos y trazabilidad.</span>
+    </p>
+  </div>
+</div>
+</body>
+</html>

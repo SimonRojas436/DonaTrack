@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Nuestros Beneficiarios - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+
+        <!-- HEADER -->
+        <div class="text-center mb-5">
+            <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill fw-semibold mb-2">
+                <i class="bi bi-heart-fill me-1"></i> Impacto Social
+            </span>
+            <h1 class="h3 fw-bold text-dark mb-2">Nuestros Beneficiarios</h1>
+            <p class="text-muted small mb-0">
+                Entidades comunitarias y educativas auditadas que reciben donaciones a través del sistema.
+            </p>
+        </div>
+
+        <!-- ALERTA DE MENSAJE GLOBAL REUTILIZABLE -->
+        <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+        <!-- LISTADO DE BENEFICIARIOS -->
+        <div>
+            <!-- SI NO HAY BENEFICIARIOS REGISTRADOS (SERVICIO ACTIVO SIN DATOS) -->
+            <div th:if="${#lists.isEmpty(beneficiarios) and tipoMensaje != 'danger'}"
+                 class="text-center text-muted py-5 px-4 px-md-5 bg-white rounded-4 shadow-sm">
+                <i class="bi bi-building-exclamation display-4 d-block mb-3 opacity-50 text-secondary"></i>
+                <p class="mb-0 mx-auto" style="max-width: 500px;">
+                    No se encontraron entidades beneficiarias registradas.
+                </p>
+            </div>
+
+            <!-- SI EL SERVICIO ESTÁ CAÍDO -->
+            <div th:if="${#lists.isEmpty(beneficiarios) and tipoMensaje == 'danger'}"
+                 class="text-center text-muted py-5 px-4 px-md-5 bg-white rounded-4 shadow-sm">
+                <i class="bi bi-cloud-slash display-4 d-block mb-3 opacity-50 text-secondary"></i>
+                <p class="mb-0 mx-auto" style="max-width: 500px;">
+                    No se pudieron cargar las entidades beneficiarias.
+                </p>
+            </div>
+
+            <!-- GRID DE TARJETAS -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" th:unless="${#lists.isEmpty(beneficiarios)}">
+                <div class="col" th:each="entidad : ${beneficiarios}">
+                    <th:block th:replace="~{views/entidadesBeneficiarias/fragments/beneficiary-card :: beneficiaryCard(
+                        title=${entidad.razonSocial},
+                        location=${entidad.direccion},
+                        icon='bi-house-heart',
+                        badgeText=null,
+                        variant='danger'
+                    )}"></th:block>
+                </div>
+            </div>
+
+            <!-- CONTROLES DE PAGINACIÓN -->
+            <th:block th:replace="~{common/fragments/pagination :: pagination(
+                baseUrl='/entidades-beneficiarias',
+                currentPage=${paginaActual},
+                totalPages=${totalPaginas},
+                ariaLabel='Navegación de beneficiarios',
+                marginTopClass='mt-5'
+            )}"></th:block>
+
+        </div>
+
+    </div>
+
+</main>
+</body>
+</html>

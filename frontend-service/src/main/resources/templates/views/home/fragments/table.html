@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- Agregamos el contenedor #tablaDonacionesContainer para reemplazar todo limpiamente por AJAX -->
+<div th:fragment="table" id="tablaDonacionesContainer">
+
+    <!-- Fragmento de Filtros -->
+    <div th:replace="~{views/home/fragments/table-filters :: tableFilters}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+        <h2 class="h6 fw-bold text-secondary text-uppercase tracking-wider mb-0">
+            <span sec:authorize="hasRole('BENEFICIARIO')">Donaciones Recibidas</span>
+            <span sec:authorize="hasRole('DONANTE')">Historial de Aportes</span>
+        </h2>
+        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill shadow-sm"
+              th:text="${donaciones != null ? donaciones.size() + ' registros' : '0 registros'}">
+        </span>
+    </div>
+
+    <div id="tablaDonacionesResultados">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="table-responsive mb-0">
+            <table class="table table-hover align-middle mb-0 table-responsive-sm table-responsive-md table-responsive-lg">
+                <thead class="table-light text-secondary small text-uppercase">
+                <tr>
+                    <th scope="col" class="py-3 px-3">Categoría / Subcategoría</th>
+                    <th scope="col" class="py-3 px-3 text-center">Estado</th>
+                    <th scope="col" class="py-3 px-4 text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="donacion : ${donaciones}">
+
+                    <!-- Categoría / Subcategoría -->
+                    <td class="py-3 px-3">
+                        <div class="fw-semibold text-dark" th:text="${donacion.categoria}">Categoría</div>
+                        <div class="text-muted small" th:text="${donacion.subcategoria}">Subcategoría</div>
+                    </td>
+
+                    <!-- Estado -->
+                    <td class="py-3 px-3 text-center" th:with="estadoActual=${donacion.estado != null ? donacion.estado.toString() : ''}">
+                        <th:block th:with="
+                            estadoInfo=${listaEstados != null ? listaEstados.?[codigo == #root.estadoActual] : null},
+                            estadoDesc=${(estadoInfo != null and !#lists.isEmpty(estadoInfo)) ? estadoInfo[0].descripcion : estadoActual},
+                            variant=${estadoActual == 'ENTREGADA' ? 'success' :
+                                     (estadoActual == 'EN_TRASLADO' ? 'warning' :
+                                     (estadoActual == 'LISTA_PARA_ENTREGAR' ? 'primary' :
+                                     (estadoActual == 'ASIGNADA' ? 'info' :
+                                     (estadoActual == 'ENTREGA_FALLIDA' ? 'danger' :
+                                     (estadoActual == 'VENCIDA' ? 'dark' : 'secondary')))))},
+                            icon=${estadoActual == 'ENTREGADA' ? 'bi-check-circle-fill' :
+                                  (estadoActual == 'EN_TRASLADO' ? 'bi-truck' :
+                                  (estadoActual == 'LISTA_PARA_ENTREGAR' ? 'bi-list-check' :
+                                  (estadoActual == 'ASIGNADA' ? 'bi-diagram-3' :
+                                  (estadoActual == 'ENTREGA_FALLIDA' ? 'bi-x-circle-fill' :
+                                  (estadoActual == 'VENCIDA' ? 'bi-clock-history' : 'bi-box-seam')))))}">
+                            <div th:replace="~{common/fragments/status-badge :: statusBadge(text=${estadoDesc}, variant=${variant}, icon=${icon}, showSpinner=false)}"></div>
+                        </th:block>
+                    </td>
+
+                    <!-- Acciones -->
+                    <td class="py-3 px-4 text-center">
+
+                        <!-- Botón Modal Trazabilidad -->
+                        <button type="button" class="btn btn-light btn-sm rounded-pill px-3 border shadow-sm fw-semibold"
+                                th:classappend="${#authorization.expression('hasRole(''BENEFICIARIO'')') ? 'text-success' : 'text-primary'}"
+                                data-bs-toggle="modal"
+                                th:data-bs-target="'#modalTrazabilidad-' + ${donacion.id}">
+                            <i class="bi bi-geo-alt me-1"></i>Trazabilidad
+                        </button>
+
+                        <div th:replace="~{views/home/fragments/trazabilidad-modal :: modal(donacion=${donacion}, listaEstados=${listaEstados})}"></div>
+
+                    </td>
+                </tr>
+
+                <!-- Sin registros -->
+                <tr th:if="${donaciones == null or donaciones.isEmpty()}">
+                    <td colspan="3" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox display-6 d-block mb-2 text-black-50"></i>
+                        No se encontraron registros.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white border-0 py-3 px-4" th:if="${donacionesPage != null}">
+            <div th:replace="~{common/fragments/pagination :: pagination(
+                baseUrl=@{/home},
+                currentPage=${donacionesPage.number},
+                totalPages=${donacionesPage.totalPages},
+                ariaLabel='Paginación',
+                marginTopClass='mt-0'
+            )}"></div>
+        </div>
+    </div>
+    </div>
+</div>
+</body>
+</html>

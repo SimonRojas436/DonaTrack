@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="radioCard(name, id, value, isChecked, icon, title, subtitle, onChange)">
+    <div class="col-12 col-sm-6">
+        <input type="radio" class="btn-check"
+               th:name="${name}"
+               th:id="${id}"
+               th:value="${value}"
+               th:checked="${isChecked}"
+               th:attr="onchange=${onChange}">
+        <label class="btn btn-outline-primary w-100 p-3 rounded-4 text-start d-flex flex-column justify-content-between"
+               style="min-height: 110px; cursor: pointer;"
+               th:for="${id}">
+            <div>
+                <i class="bi fs-3 d-block mb-2" th:classappend="${icon}"></i>
+                <span class="fw-bold d-block fs-6 mb-1" th:text="${title}">Título</span>
+            </div>
+            <small class="small opacity-75 d-block" th:text="${subtitle}">Subtítulo</small>
+        </label>
+    </div>
+</th:block>
+</body>
+</html>

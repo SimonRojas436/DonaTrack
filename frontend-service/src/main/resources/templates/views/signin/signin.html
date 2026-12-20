@@ -1,0 +1,265 @@
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/auth-layout :: auth-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Registro - DonaTrack</title>
+</head>
+<body>
+<main class="py-5 bg-light">
+    <div class="container px-3">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-8 col-lg-7">
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-sm-5 bg-white">
+                    <div class="text-center mb-4">
+                        <h1 class="h3 fw-bold text-dark mb-1">Crear Cuenta</h1>
+                        <p class="text-muted small">Elegí tu perfil para comenzar a operar en la plataforma</p>
+                    </div>
+
+                    <!-- ALERTA GLOBAL DE ERRORES / MENSAJES DEL SERVIDOR -->
+                    <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+                    <!-- SELECCIÓN DE PERFIL | DONANTE O ENTIDAD BENEFICIARIA -->
+                    <ul class="nav nav-pills nav-fill bg-light p-1.5 rounded-3 mb-4" id="registroTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active rounded-3 fw-semibold py-2 touch-target" id="donante-tab" data-bs-toggle="tab" data-bs-target="#donante-panel" type="button" role="tab">
+                                <i class="bi bi-box-seam me-2"></i>Quiero Donar
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-3 fw-semibold py-2 touch-target" id="beneficiario-tab" data-bs-toggle="tab" data-bs-target="#beneficiario-panel" type="button" role="tab">
+                                <i class="bi bi-building-heart me-2"></i>Tengo una necesidad
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- CONTENIDO DE LOS TABS -->
+                    <div class="tab-content" id="registroTabsContent">
+
+                        <!-- TAB | DONANTE -->
+                        <div class="tab-pane fade show active" id="donante-panel" role="tabpanel">
+
+                            <!-- SUB-SELECCIÓN DE PERFIL DONANTE (HUMANA vs JURÍDICA) -->
+                            <div class="p-2 bg-light border rounded-3 mb-4">
+                                <label class="form-label fw-semibold text-dark small d-block mb-2 text-center">Tipo de Personería</label>
+                                <div class="btn-group w-100" role="group" aria-label="Tipo Donante">
+
+                                    <!-- Cambiado onchange por onclick -->
+                                    <input type="radio" class="btn-check" name="tipoDonanteToggle" id="toggleHumana" checked onclick="toggleFormularioDonante('HUMANA')">
+                                    <label class="btn btn-outline-primary touch-target rounded-start-3 fw-semibold small py-2" for="toggleHumana">
+                                        <i class="bi bi-person me-1"></i>Persona Humana
+                                    </label>
+
+                                    <!-- Cambiado onchange por onclick -->
+                                    <input type="radio" class="btn-check" name="tipoDonanteToggle" id="toggleJuridica" onclick="toggleFormularioDonante('JURIDICA')">
+                                    <label class="btn btn-outline-primary touch-target rounded-end-3 fw-semibold small py-2" for="toggleJuridica">
+                                        <i class="bi bi-building me-1"></i>Persona Jurídica
+                                    </label>
+
+                                </div>
+                            </div>
+
+                            <!-- INSERCIÓN DE FRAGMENTOS DE FORMULARIOS -->
+                            <div th:replace="~{views/signin/fragments/form-donante-humano :: formDonanteHumano}"></div>
+                            <div th:replace="~{views/signin/fragments/form-donante-juridico :: formDonanteJuridico}"></div>
+
+                        </div>
+
+                        <!-- TAB | ENTIDAD BENEFICIARIA -->
+                        <div class="tab-pane fade" id="beneficiario-panel" role="tabpanel">
+                            <div th:replace="~{views/signin/fragments/form-beneficiario :: formBeneficiario}"></div>
+                        </div>
+
+                    </div>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="text-muted small mb-0">
+                            ¿Ya tenés una cuenta?
+                            <a th:href="@{/login}" class="text-primary fw-semibold text-decoration-none">Iniciar Sesión</a>
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de validación Bootstrap 5 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const forms = document.querySelectorAll('form');
+
+            function getPasswordErrorDiv(formId) {
+                if (formId === 'formDonanteHumano') return document.getElementById('password-error-humano');
+                if (formId === 'formDonanteJuridico') return document.getElementById('password-error-juridico');
+                if (formId === 'formBeneficiario') return document.getElementById('password-error-beneficiario');
+                return null;
+            }
+
+            Array.from(forms).forEach(form => {
+                const passwordInput = form.querySelector('input[name="password"]');
+                const passwordErrorDiv = getPasswordErrorDiv(form.id);
+
+                if (passwordInput) {
+                    passwordInput.setAttribute('minlength', '8');
+
+                    passwordInput.addEventListener('input', function () {
+                        const len = passwordInput.value.length;
+                        const esCorta = len > 0 && len < 8;
+
+                        if (passwordErrorDiv) {
+                            passwordErrorDiv.classList.toggle('d-none', !esCorta);
+                        }
+
+                        passwordInput.setCustomValidity(esCorta ? 'La contraseña debe tener al menos 8 caracteres.' : '');
+                    });
+                }
+
+                form.addEventListener('submit', event => {
+                    if (passwordInput) {
+                        const len = passwordInput.value.length;
+                        const esCorta = len > 0 && len < 8;
+
+                        passwordInput.setCustomValidity(esCorta ? 'La contraseña debe tener al menos 8 caracteres.' : '');
+                        if (passwordErrorDiv) {
+                            passwordErrorDiv.classList.toggle('d-none', !esCorta);
+                        }
+                    }
+
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        });
+
+        function toggleFormularioDonante(tipo) {
+            const formHumano = document.getElementById('formDonanteHumano');
+            const formJuridico = document.getElementById('formDonanteJuridico');
+
+            if (!formHumano || !formJuridico) return;
+
+            if (tipo === 'HUMANA') {
+                formHumano.classList.remove('d-none');
+                formJuridico.classList.add('d-none');
+            } else {
+                formHumano.classList.add('d-none');
+                formJuridico.classList.remove('d-none');
+            }
+        }
+
+        /*<---------------------------------------------------------------------------------------------------------------->*/
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const formBeneficiario = document.getElementById('formBeneficiario');
+            const btnGeocoding = document.getElementById('btnGeocoding');
+            const estadoGeocoding = document.getElementById('geocodingEstado');
+            const contenedorSugerencias = document.getElementById('geocodingSugerencias');
+            const listaSugerencias = contenedorSugerencias ? contenedorSugerencias.querySelector('.list-group') : null;
+
+            if (!formBeneficiario || !btnGeocoding) return;
+
+            const inputDireccion = formBeneficiario.querySelector('input[name="direccion"]');
+            const inputLatitud = formBeneficiario.querySelector('input[name="latitud"]');
+            const inputLongitud = formBeneficiario.querySelector('input[name="longitud"]');
+
+            let coordenadasAutocompletadas = false;
+            let ultimaDireccionBuscada = null;
+
+            function mostrarEstado(mensaje, esAdvertencia) {
+                if (!estadoGeocoding) return;
+                estadoGeocoding.textContent = mensaje || '';
+                estadoGeocoding.classList.toggle('d-none', !mensaje);
+                estadoGeocoding.classList.toggle('text-warning-emphasis', !!esAdvertencia);
+                estadoGeocoding.classList.toggle('text-muted', !esAdvertencia);
+            }
+
+            function ocultarSugerencias() {
+                if (contenedorSugerencias) contenedorSugerencias.classList.add('d-none');
+                if (listaSugerencias) listaSugerencias.innerHTML = '';
+            }
+
+            function cargarCoordenadas(ubicacion) {
+                if (ubicacion.latitud != null) inputLatitud.value = ubicacion.latitud;
+                if (ubicacion.longitud != null) inputLongitud.value = ubicacion.longitud;
+                [inputLatitud, inputLongitud].forEach(input => {
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                coordenadasAutocompletadas = true;
+                mostrarEstado('Coordenadas cargadas. Podés ajustarlas manualmente si es necesario.');
+                ocultarSugerencias();
+            }
+
+            function mostrarSugerencias(resultados) {
+                if (!contenedorSugerencias || !listaSugerencias) return;
+                listaSugerencias.innerHTML = '';
+                resultados.forEach(ubicacion => {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'list-group-item list-group-item-action small text-start';
+                    item.textContent = ubicacion.direccionFormateada || 'Ubicación sugerida';
+                    item.addEventListener('click', () => cargarCoordenadas(ubicacion));
+                    listaSugerencias.appendChild(item);
+                });
+                contenedorSugerencias.classList.remove('d-none');
+                mostrarEstado('Encontramos varias ubicaciones. Elegí la correcta:');
+            }
+
+            inputDireccion.addEventListener('input', function () {
+                ocultarSugerencias();
+                const textoActual = inputDireccion.value.trim();
+                if (coordenadasAutocompletadas && ultimaDireccionBuscada !== null && textoActual !== ultimaDireccionBuscada) {
+                    mostrarEstado("La dirección cambió. Volvé a presionar 'Obtener coordenadas' si querés actualizar latitud y longitud.", true);
+                }
+            });
+
+            [inputLatitud, inputLongitud].forEach(input => {
+                input.addEventListener('input', function (event) {
+                    if (event.isTrusted) {
+                        coordenadasAutocompletadas = false;
+                    }
+                });
+            });
+
+            btnGeocoding.addEventListener('click', function () {
+                const direccion = inputDireccion ? inputDireccion.value.trim() : '';
+                ocultarSugerencias();
+                ultimaDireccionBuscada = direccion;
+
+                if (direccion.length < 4) {
+                    mostrarEstado('Ingresá una dirección más completa para buscar coordenadas.');
+                    return;
+                }
+
+                mostrarEstado('Buscando coordenadas...');
+                btnGeocoding.disabled = true;
+
+                fetch('/signin/geocoding?direccion=' + encodeURIComponent(direccion))
+                    .then(response => {
+                        if (!response.ok) throw new Error('Error en la búsqueda');
+                        return response.json();
+                    })
+                    .then(resultados => {
+                        if (resultados && resultados.length === 1) {
+                            cargarCoordenadas(resultados[0]);
+                        } else if (resultados && resultados.length > 1) {
+                            mostrarSugerencias(resultados);
+                        } else {
+                            mostrarEstado('No encontramos la dirección. Detallá mejor (calle, altura, ciudad) o cargá las coordenadas manualmente.');
+                        }
+                    })
+                    .catch(() => {
+                        mostrarEstado('No pudimos consultar el servicio de geocodificación. Podés cargar las coordenadas manualmente.');
+                    })
+                    .finally(() => {
+                        btnGeocoding.disabled = false;
+                    });
+            });
+        });
+    </script>
+</main>
+</body>
+</html>

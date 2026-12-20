@@ -1,0 +1,51 @@
+type Bien {
+  nombre: String
+  descripcion: String
+  marca: String
+  fechaVencimiento: String
+  estado: String
+  cantidad: Int
+  pesoKg: Float
+  volumenM3: Float
+  unidadMedida: String
+  urlFoto: String
+  subcategoriaId: String
+  perecedera: Boolean
+}
+
+type CambioEstado {
+  id: String
+  estado: String
+  motivo: String
+  fecha: String
+}
+
+type Donacion {
+  id: String
+  donacionTotalId: String
+  donanteId: String
+  subcategoria: String
+  categoria: String
+  estado: String
+  bienes: [Bien]
+  cambiosEstado: [CambioEstado]
+  fechaHoraCreacion: String
+  fechaAsignacion: String
+  necesidadSatisfechaId: String
+  entidadBeneficiaria: String
+}
+
+input DonacionFilterInput {
+  estado: String
+  categoriaId: String
+  subcategoriaId: String
+  donanteId: String
+  beneficiarioId: String
+  fechaDesde: String
+  fechaHasta: String
+}
+
+type Query {
+  donaciones(filter: DonacionFilterInput, limit: Int): [Donacion]
+  donacion(id: String!): Donacion
+}

@@ -1,0 +1,123 @@
+# ===================================================================
+# CONFIGURACIÓN DEL SERVIDOR Y APLICACIÓN
+# ===================================================================
+
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: logistica-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:prod} # Perfil activo por defecto
+  threads:
+    virtual:
+      enabled: true
+
+# ===================================================================
+# OBSERVABILIDAD, MÉTRICAS Y TRAZAS (Actuator / Prometheus / Zipkin)
+# ===================================================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus,metrics"
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: "${ZIPKIN_URL:http://localhost:9411/api/v2/spans}"
+
+# ===================================================================
+# SEGURIDAD Y JWT
+# ===================================================================
+
+jwt:
+  secret: ${JWT_SECRET}
+
+# ===================================================================
+# RATE LIMITING (Bucket4j)
+# ===================================================================
+
+rate-limiting:
+  capacity: 60
+  duration-minutes: 1
+
+# ===================================================================
+# INTEGRACIÓN EXTERNA: GENERADOR DE RUTAS (DisiLab API)
+# ===================================================================
+
+disilab:
+  api:
+    base-url: ${DISILAB_BASE_URL:https://api-ddsi-route-generator.dds.apps.disilab.ar}
+    client-secret: ${DISILAB_CLIENT_SECRET}
+    api-key: ${DISILAB_API_KEY}
+  warehouse:
+    latitude: -34.3556
+    longitude: -58.42015
+    address: Av. Corrientes 1234, CABA
+
+# ===================================================================
+# CONFIGURACIÓN DE EVENTOS Y RUTAS (TPA & BROKER)
+# ===================================================================
+
+tpa:
+  exchange:
+    name: tpa.exchange
+
+  # Colas propias
+  logistica:
+    queues:
+      donaciones: logistica.queue.donaciones
+
+  # Routing Keys (tanto para consumir como para publicar)
+  routing-keys:
+    # Eventos ENTRANTES
+    donacion-asignada: donaciones.donacion.asignada
+    # Eventos SALIENTES
+    entrega-preparada: logistica.entrega.preparada
+    entrega-inicio-traslado: logistica.entrega.inicio-traslado
+    entrega-exitosa: logistica.entrega.exitosa
+    entrega-fallida: logistica.entrega.fallida
+
+
+
+
+  frontend:
+    tracking-url: http://localhost:8084/seguimiento
+
+# ===================================================================
+# REGISTRO EN SERVICE REGISTRY (Eureka Client)
+# ===================================================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+# ===================================================================
+# LOGS (Silenciar stack traces de infraestructura offline en local)
+# ===================================================================
+
+logging:
+  level:
+    zipkin2.reporter: ERROR
+    com.netflix.discovery: OFF
+    com.netflix.eureka: OFF

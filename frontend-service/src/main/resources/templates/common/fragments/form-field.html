@@ -1,0 +1,36 @@
+<div th:fragment="formField(label, name, type, value, placeholder, required, helpText, errorMessage, step, min, max)"
+     class="mb-3 form-group-donatrack">
+
+    <!-- LABEL -->
+    <label th:for="${name}"
+           th:text="${label}"
+           class="form-label fw-semibold text-dark small mb-1">
+    </label>
+
+    <!-- INPUT -->
+    <input th:id="${name}"
+           th:name="${name}"
+           th:type="${type ?: 'text'}"
+           th:value="${value}"
+           th:placeholder="${placeholder}"
+           th:required="${required ?: false}"
+           th:step="${step}"
+           th:min="${min}"
+           th:max="${max}"
+           class="form-control form-control-donatrack"
+           th:classappend="${errorMessage != null ? 'is-invalid' : ''}"
+           th:aria-describedby="${helpText != null ? name + '-help' : null}">
+
+    <!-- TEXTO DE AYUDA -->
+    <div th:if="${helpText != null and errorMessage == null}"
+         th:id="${name + '-help'}"
+         th:text="${helpText}"
+         class="form-text text-muted small">
+    </div>
+
+    <!-- MENSAJE DE ERROR -->
+    <div th:if="${errorMessage != null}"
+         th:text="${errorMessage}"
+         class="invalid-feedback d-block small">
+    </div>
+</div>

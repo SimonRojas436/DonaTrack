@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Registrar Necesidad - DonaTrack | UTN Solidaria</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+
+        <!-- HEADER -->
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+                <i class="bi bi-plus-circle-fill me-1"></i> Gestión de Insumos
+            </span>
+            <h1 class="display-6 fw-bold text-dark">Registrar Nueva Necesidad</h1>
+            <p class="text-muted small max-w-xl mx-auto mb-0">
+                Alta auditada de requerimientos para la posterior asignación y segmentación de donaciones.
+            </p>
+        </div>
+
+        <!-- ALERTA DE MENSAJE GLOBAL -->
+        <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+        <div class="row g-4 align-items-start justify-content-center">
+
+            <!-- FORMULARIO -->
+            <div class="col-12 col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+
+                    <!-- HISTORIAL DE PASOS -->
+                    <div class="mb-4">
+                        <div class="d-flex gap-2 mb-2" id="step-indicators">
+                            <div class="flex-fill rounded-pill bg-primary" style="height: 6px;" id="bar-step-1"></div>
+                            <div class="flex-fill rounded-pill bg-secondary-subtle" style="height: 6px;" id="bar-step-2"></div>
+                            <div class="flex-fill rounded-pill bg-secondary-subtle" style="height: 6px;" id="bar-step-3"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small fw-semibold text-muted text-uppercase" id="step-counter">Paso 1 de 3</span>
+                            <span class="badge bg-light text-dark border" id="step-badge">Clasificación</span>
+                        </div>
+                        <h2 class="h4 fw-bold text-dark mt-2" id="step-title">Entidad y Clasificación</h2>
+                    </div>
+
+                    <form th:action="@{/registrar-necesidad}" method="post" id="wizardForm" novalidate>
+
+                        <!-- PASO 1 -->
+                        <div class="wizard-step" id="step-1">
+
+                            <!-- TIPO NECESIDAD -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold text-dark small mb-2">Tipo de Necesidad*</label>
+                                <div class="row g-3">
+                                    <th:block th:replace="~{views/registrarNecesidad/fragments/radio-card :: radioCard(
+                                        name='tipo',
+                                        id='tipoRecurrente',
+                                        value='RECURRENTE',
+                                        isChecked=true,
+                                        icon='bi-arrow-repeat',
+                                        title='Recurrente',
+                                        subtitle='Suministro periódico',
+                                        onChange='actualizarPreview()'
+                                    )}"></th:block>
+
+                                    <th:block th:replace="~{views/registrarNecesidad/fragments/radio-card :: radioCard(
+                                        name='tipo',
+                                        id='tipoExtraordinario',
+                                        value='EXTRAORDINARIA',
+                                        isChecked=false,
+                                        icon='bi-lightning-charge',
+                                        title='Extraordinario',
+                                        subtitle='Emergencia puntual',
+                                        onChange='actualizarPreview()'
+                                    )}"></th:block>
+                                </div>
+                            </div>
+
+                            <!-- SUBCATEGORIA -->
+                            <div class="mb-4">
+                                <label for="subcategoria" class="form-label fw-semibold text-dark small">Subcategoría del Insumo*</label>
+
+                                <!-- SERVICIO ACTIVO SIN SUBCATEGORÍAS REGISTRADAS -->
+                                <div th:if="${#lists.isEmpty(subcategorias) and !subcategoriasCaidas}" class="alert alert-danger border-0 rounded-3 small mb-2">
+                                    <i class="bi bi-inbox me-1"></i> No hay subcategorías registradas en el sistema.
+                                </div>
+
+                                <!-- SERVICIO CAÍDO (NUBECITA) -->
+                                <div th:if="${#lists.isEmpty(subcategorias) and subcategoriasCaidas}" class="alert alert-warning border-0 rounded-3 small mb-2 d-flex align-items-center gap-2">
+                                    <i class="bi bi-cloud-slash fs-5"></i>
+                                    <span>No se pudieron cargar las subcategorías.</span>
+                                </div>
+
+                                <select class="form-select form-control-donatrack" id="subcategoria" name="subcategoriaId" required onchange="actualizarPreview()" th:disabled="${#lists.isEmpty(subcategorias)}">
+                                    <option value="" disabled selected>Seleccioná una subcategoría</option>
+                                    <option th:each="s : ${subcategorias}"
+                                            th:value="${s.id}"
+                                            th:data-nombre="${s.nombre}"
+                                            th:text="|${s.nombre} (${s.categoria})|">
+                                        Fideos Secos (Alimentos)
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- NAVEGACIÓN PASO 1 -->
+                            <div th:replace="~{views/registrarNecesidad/fragments/wizard-nav :: wizardNav(prevStep=null, nextStep=2, isSubmit=false)}"></div>
+                        </div>
+
+                        <!-- PASO 2 -->
+                        <div class="wizard-step d-none" id="step-2">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="cantidadRequerida" class="form-label fw-semibold text-dark small">Cantidad Requerida*</label>
+                                    <input type="number" min="1" step="1" inputmode="numeric"
+                                           class="form-control form-control-donatrack"
+                                           id="cantidadRequerida" name="cantidadRequerida"
+                                           placeholder="Ej: 100" required
+                                           onkeydown="bloquearNoNumericos(event)"
+                                           oninput="limpiarEntero(this); actualizarPreview()">
+                                </div>
+                            </div>
+
+                            <div class="mb-4" id="periodoGroup">
+                                <label for="periodo" class="form-label fw-semibold text-dark small">Frecuencia / Período (en días)*</label>
+                                <input type="number" min="1" step="1" inputmode="numeric"
+                                       class="form-control form-control-donatrack"
+                                       id="periodo" name="periodo"
+                                       placeholder="Ej: 30 (mensual)" value="30" required
+                                       onkeydown="bloquearNoNumericos(event)"
+                                       oninput="limpiarEntero(this); actualizarPreview()">
+                                <span class="form-text text-muted small">Intervalo de días en el que se renueva la necesidad del insumo.</span>
+                            </div>
+
+                            <!-- NAVEGACIÓN PASO 2 -->
+                            <div th:replace="~{views/registrarNecesidad/fragments/wizard-nav :: wizardNav(prevStep=1, nextStep=3, isSubmit=false)}"></div>
+                        </div>
+
+                        <!-- PASO 3 -->
+                        <div class="wizard-step d-none" id="step-3">
+
+                            <div class="mb-4">
+                                <label for="descripcion" class="form-label fw-semibold text-dark small">Descripción Detallada / Justificación*</label>
+                                <textarea class="form-control form-control-donatrack" id="descripcion" name="descripcion" rows="4"
+                                          placeholder="Describí el motivo de la solicitud o el contexto de utilización del insumo..."
+                                          required oninput="actualizarPreview(); togglePublicarBtn()"></textarea>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 border mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="checkAuditoria" required onchange="togglePublicarBtn()">
+                                    <label class="form-check-label small text-muted" for="checkAuditoria">
+                                        Declaro que la información ingresada corresponde a un requerimiento real respaldado por la institución beneficiaria.
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- NAVEGACIÓN PASO 3 -->
+                            <div th:replace="~{views/registrarNecesidad/fragments/wizard-nav :: wizardNav(prevStep=2, nextStep=null, isSubmit=true)}"></div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- VISTA PREVIA -->
+            <div class="col-12 col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 2rem;">
+
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-primary-subtle text-primary fw-semibold">
+                            <i class="bi bi-eye-fill me-1"></i> Vista Previa
+                        </span>
+                        <small class="text-muted">Actualización directa</small>
+                    </div>
+
+                    <div class="card border rounded-4 p-3 bg-light">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-dark text-white rounded-3 p-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                                <i class="bi bi-box-seam fs-3"></i>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary mb-1" id="prevTipo">RECURRENTE</span>
+                                <h3 class="h6 fw-bold text-dark mb-0" id="prevSubcategoria">Subcategoría no seleccionada</h3>
+                                <small class="text-muted d-block" id="prevBeneficiario" sec:authentication="name">Entidad Beneficiaria</small>
+                            </div>
+                        </div>
+
+                        <div class="p-2 bg-white rounded-3 border mb-3">
+                            <div class="row g-2 text-center">
+                                <div class="col-6 border-end">
+                                    <span class="d-block small text-muted">Cantidad</span>
+                                    <strong class="text-dark fs-6" id="prevCantidad">0</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="d-block small text-muted" id="prevPeriodoTitle">Frecuencia</span>
+                                    <strong class="text-dark fs-6" id="prevPeriodo">30 días</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-secondary small mb-0 pt-1" id="prevDescripcion">
+                            La descripción del requerimiento se visualizará aquí a medida que la ingreses...
+                        </p>
+                    </div>
+
+                    <div class="p-3 bg-primary-subtle rounded-3 border border-primary-subtle mt-3 text-center">
+                        <small class="text-primary fw-semibold">
+                            <i class="bi bi-info-circle me-1"></i> Al publicarse, se creará el registro apto para vinculación con donaciones segmentadas.
+                        </small>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+
+        function bloquearNoNumericos(e) {
+            if (['+', '-', 'e', 'E', '.', ','].includes(e.key)) {
+                e.preventDefault();
+            }
+        }
+
+        function limpiarEntero(input) {
+            input.value = input.value.replace(/\D/g, '');
+        }
+
+        function validarDescripcion() {
+            const desc = document.getElementById('descripcion');
+            if (!desc) return true;
+
+            if (desc.value.trim().length === 0) {
+                desc.setCustomValidity('Ingresá una descripción o justificación para la necesidad.');
+                return false;
+            }
+            desc.setCustomValidity('');
+            return true;
+        }
+
+        function togglePublicarBtn() {
+            const check = document.getElementById('checkAuditoria');
+            const btn = document.getElementById('btnPublicar');
+            if (!check || !btn) return;
+
+            const descripcionValida = validarDescripcion();
+            const habilitado = check.checked && descripcionValida;
+
+            btn.disabled = !habilitado;
+            btn.classList.toggle('btn-secondary', !habilitado);
+            btn.classList.toggle('btn-success', habilitado);
+        }
+
+        function validarPaso(stepNum) {
+            const stepEl = document.getElementById('step-' + stepNum);
+            if (!stepEl) return true;
+
+            if (stepNum === 3) {
+                validarDescripcion();
+            }
+
+            const inputs = stepEl.querySelectorAll('input, select, textarea');
+            for (let input of inputs) {
+                if (!input.checkValidity()) {
+                    input.reportValidity();
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function nextStep(step) {
+            if (step > currentStep && !validarPaso(currentStep)) {
+                return;
+            }
+
+            currentStep = step;
+            document.querySelectorAll('.wizard-step').forEach(el => el.classList.add('d-none'));
+            document.getElementById('step-' + step).classList.remove('d-none');
+
+            const titles = ["Entidad y Clasificación", "Cantidad y Cronograma", "Descripción y Confirmación"];
+            const badges = ["Clasificación", "Cronograma", "Finalización"];
+
+            document.getElementById('step-counter').textContent = `Paso ${step} de 3`;
+            document.getElementById('step-title').textContent = titles[step - 1];
+            document.getElementById('step-badge').textContent = badges[step - 1];
+
+            for (let i = 1; i <= 3; i++) {
+                const bar = document.getElementById('bar-step-' + i);
+                bar.className = i <= step ? "flex-fill rounded-pill bg-primary" : "flex-fill rounded-pill bg-secondary-subtle";
+            }
+        }
+
+        function actualizarPreview() {
+            const benSelect = document.getElementById('beneficiario');
+            if (benSelect) {
+                const benText = (benSelect.selectedIndex > 0)
+                    ? (benSelect.options[benSelect.selectedIndex].getAttribute('data-nombre') || benSelect.options[benSelect.selectedIndex].text)
+                    : "Entidad Solicitante";
+                document.getElementById('prevBeneficiario').textContent = benText;
+            }
+
+            const subSelect = document.getElementById('subcategoria');
+            if (subSelect) {
+                const subText = (subSelect.selectedIndex > 0)
+                    ? (subSelect.options[subSelect.selectedIndex].getAttribute('data-nombre') || subSelect.options[subSelect.selectedIndex].text)
+                    : "Subcategoría no seleccionada";
+                document.getElementById('prevSubcategoria').textContent = subText;
+            }
+
+            const tipoRecurrente = document.getElementById('tipoRecurrente');
+            if (tipoRecurrente) {
+                const esRecurrente = tipoRecurrente.checked;
+                document.getElementById('prevTipo').textContent = esRecurrente ? "RECURRENTE" : "EXTRAORDINARIA";
+
+                const periodoGroup = document.getElementById('periodoGroup');
+                const periodoInput = document.getElementById('periodo');
+                if (periodoGroup && periodoInput) {
+                    periodoGroup.style.display = esRecurrente ? "block" : "none";
+                    periodoInput.required = esRecurrente;
+                    periodoInput.min = esRecurrente ? "1" : "0";
+                    if (!esRecurrente) {
+                        periodoInput.value = "0";
+                    } else if (periodoInput.value === "0") {
+                        periodoInput.value = "30";
+                    }
+                }
+                document.getElementById('prevPeriodoTitle').textContent = esRecurrente ? "Frecuencia" : "Modalidad";
+                document.getElementById('prevPeriodo').textContent = esRecurrente ? (periodoInput && periodoInput.value ? periodoInput.value : "0") + " días" : "Única Vez";
+            }
+
+            const cantInput = document.getElementById('cantidadRequerida');
+            if (cantInput) {
+                document.getElementById('prevCantidad').textContent = cantInput.value || "0";
+            }
+
+            const descInput = document.getElementById('descripcion');
+            const descValue = descInput ? descInput.value : '';
+            document.getElementById('prevDescripcion').textContent = descValue || "La descripción del requerimiento se visualizará aquí a medida que la ingreses...";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            actualizarPreview();
+            togglePublicarBtn();
+
+            // Deshabilitar botón Siguiente si no hay subcategorías
+            const subSelect = document.getElementById('subcategoria');
+            if (subSelect && subSelect.options.length <= 1) {
+                const nextBtn = document.querySelector('button[onclick*="nextStep(2)"]');
+                if (nextBtn) {
+                    nextBtn.disabled = true;
+                    nextBtn.classList.add('btn-secondary');
+                    nextBtn.classList.remove('btn-primary');
+                }
+            }
+
+            const form = document.getElementById('wizardForm');
+            if (form) {
+                form.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                        e.preventDefault();
+                        if (currentStep < 3) {
+                            nextStep(currentStep + 1);
+                        }
+                    }
+                });
+
+                form.addEventListener('submit', (e) => {
+                    for (let step = 1; step <= 3; step++) {
+                        if (!validarPaso(step)) {
+                            e.preventDefault();
+                            if (currentStep !== step) {
+                                nextStep(step);
+                                validarPaso(step);
+                            }
+                            return;
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+</main>
+</body>
+</html>

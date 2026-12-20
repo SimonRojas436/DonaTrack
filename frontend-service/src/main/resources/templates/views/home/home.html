@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Panel Principal - DonaTrack</title>
+    <!-- Leaflet CSS y JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<main id="main-content" class="py-4 bg-light min-vh-100">
+    <div class="container px-lg-4">
+
+        <!-- 1. CABECERA -->
+        <div th:replace="~{common/fragments/home-header :: homeHeader}"></div>
+
+        <!-- ALERTA DE MENSAJE GLOBAL -->
+        <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+        <!-- 2. TARJETAS DE ACCIÓN RÁPIDA (En su propia fila) -->
+        <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+
+            <!-- ACCESOS PARA DONANTE -->
+            <th:block sec:authorize="hasRole('DONANTE')">
+                <div th:replace="~{common/fragments/action-card :: actionCard(
+                    title='Entidades Beneficiarias',
+                    description='Explora la red de comedores y centros comunitarios.',
+                    icon='bi-building',
+                    href='/entidades-beneficiarias',
+                    variant='primary'
+                )}"></div>
+
+                <div th:replace="~{common/fragments/action-card :: actionCard(
+                    title='Incentivos',
+                    description='Consulta tu posición y los reconocimientos obtenidos.',
+                    icon='bi-trophy-fill',
+                    href='/incentivos',
+                    variant='warning'
+                )}"></div>
+            </th:block>
+
+            <!-- ACCESOS PARA BENEFICIARIO -->
+            <th:block sec:authorize="hasRole('BENEFICIARIO')">
+                <div th:replace="~{common/fragments/action-card :: actionCard(
+                    title='Mis Necesidades',
+                    description='Gestiona, visualiza y registra nuevas necesidades de insumos.',
+                    icon='bi-bullseye',
+                    href='/mis-necesidades',
+                    variant='danger'
+                )}"></div>
+
+                <div th:replace="~{common/fragments/action-card :: actionCard(
+                    title='Registrar Necesidad',
+                    description='Publica un nuevo requerimiento de insumos para recibir donaciones.',
+                    icon='bi-plus-circle-fill',
+                    href='/registrar-necesidad',
+                    variant='success'
+                )}"></div>
+            </th:block>
+
+        </div> <!-- Cierre estricto de la fila de tarjetas -->
+
+        <!-- PESTAÑAS (SEGMENTED CONTROL) -->
+        <div class="d-flex mb-4">
+            <div class="dt-segmented-control">
+                <ul class="nav nav-pills" id="homeTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active"
+                                id="mapa-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#mapa-panel"
+                                type="button"
+                                role="tab">
+                            <i class="bi bi-geo-alt me-2"></i>Mapa Operativo
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link"
+                                id="donaciones-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#donaciones-panel"
+                                type="button"
+                                role="tab">
+                            <i class="bi bi-box-seam me-2"></i>
+                            <span sec:authorize="hasRole('BENEFICIARIO')">Donaciones Recibidas</span>
+                            <span sec:authorize="hasRole('DONANTE')">Mis Donaciones</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 4. CONTENIDO DE LAS PESTAÑAS -->
+        <div class="tab-content" id="homeTabsContent">
+
+            <!-- TAB 1: MAPA -->
+            <div class="tab-pane fade show active" id="mapa-panel" role="tabpanel">
+                <div class="card border-0 shadow-sm rounded-4 bg-white p-2">
+                    <div style="height: 550px; width: 100%; border-radius: 0.75rem; overflow: hidden; position: relative;">
+                        <div th:replace="~{views/home/fragments/map :: map}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: TABLAS -->
+            <div class="tab-pane fade" id="donaciones-panel" role="tabpanel">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <div th:replace="~{views/home/fragments/table :: table}"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SCRIPT DE REAJUSTE DE MAPA PARA LEAFLET -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const mapTab = document.getElementById('mapa-tab');
+            if(mapTab) {
+                mapTab.addEventListener('shown.bs.tab', function () {
+                    window.dispatchEvent(new Event('resize'));
+                });
+            }
+        });
+    </script>
+</main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<th:block th:fragment="beneficiaryCard(title, location, icon, badgeText, variant)">
+    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+
+            <!-- Ícono con fallback -->
+            <div class="rounded-3 p-3"
+                 th:classappend="|bg-${variant ?: 'danger'}-subtle text-${variant == 'warning' ? 'warning-emphasis' : (variant ?: 'danger')}|">
+                <i class="bi fs-3" th:classappend="${icon ?: 'bi-building'}"></i>
+            </div>
+
+            <!-- Título con fallback -->
+            <div>
+                <h4 class="h6 fw-bold text-dark mb-0" th:text="${title != null ? title : 'Entidad Sin Nombre'}">Razón Social</h4>
+                <small class="text-muted" th:text="${location != null ? location : 'Sin dirección registrada'}">Dirección</small>
+            </div>
+        </div>
+
+        <!-- Badge condicional -->
+        <div th:if="${badgeText != null}">
+            <span class="badge"
+                  th:classappend="|bg-${variant ?: 'danger'}-subtle text-${variant == 'warning' ? 'warning-emphasis' : (variant ?: 'danger')}|"
+                  th:text="${badgeText}">Categoría</span>
+        </div>
+    </div>
+</th:block>

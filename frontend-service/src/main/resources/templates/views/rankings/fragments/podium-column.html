@@ -1,0 +1,34 @@
+<th:block th:fragment="podiumColumn(posicion, nombre, misiones, orderClass, variant, height, icon)">
+    <div class="col-4" th:classappend="${orderClass}">
+        <div class="d-flex flex-column align-items-center">
+
+            <!-- AVATAR SEGURO -->
+            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold mb-2 position-relative text-uppercase"
+                 th:classappend="${posicion == 1 ? 'bg-warning text-dark' : 'bg-' + variant + '-subtle text-' + variant}"
+                 th:style="${posicion == 1 ? 'width: 80px; height: 80px; font-size: 1.5rem;' : 'width: 64px; height: 64px; font-size: 1.25rem;'}">
+                <span th:text="${nombre != null and !#strings.isEmpty(nombre) ? #strings.substring(nombre, 0, 1) : '?'}">A</span>
+                <i th:if="${posicion == 1}" class="bi bi-crown-fill text-warning position-absolute top-0 start-50 translate-middle fs-4" style="margin-top: -8px;"></i>
+            </div>
+
+            <!-- NOMBRE Y MISIONES -->
+            <h2 class="fw-bold text-dark mb-0 text-truncate w-100"
+                th:classappend="${posicion == 1 ? 'h5' : 'h6'}"
+                th:text="${nombre != null ? nombre : 'Sin Nombre'}">Nombre</h2>
+
+            <span class="badge rounded-pill mb-3"
+                  th:classappend="${posicion == 1 ? 'bg-warning text-dark fw-bold' : 'bg-' + variant + '-subtle text-' + variant}"
+                  th:text="|${misiones} mis.|">0 mis.</span>
+
+            <!-- COLUMNA BASE DEL PODIO -->
+            <div class="w-100 rounded-top-4 d-flex flex-column align-items-center justify-content-center"
+                 th:classappend="${posicion == 1 ? 'bg-warning text-dark' : 'bg-' + variant + '-subtle text-' + variant}"
+                 th:style="|height: ${height};|">
+                <i class="bi mb-1" th:classappend="${icon}"></i>
+                <span class="fw-bold"
+                      th:classappend="${posicion == 1 ? 'display-5' : 'display-6'}"
+                      th:text="${posicion}">1</span>
+            </div>
+
+        </div>
+    </div>
+</th:block>

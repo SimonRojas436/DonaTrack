@@ -1,0 +1,294 @@
+# ===================================================================
+# DonaTrack - Despliegue unificado en una única VM (Azure Ubuntu).
+# NO incluye discovery-service (Eureka) ni gateway-service.
+# Requiere un archivo .env en la raíz (ver .env.example).
+# ===================================================================
+
+x-java-env: &java-env
+  SPRING_PROFILES_ACTIVE: prod
+  JAVA_TOOL_OPTIONS: -Xmx384m -Xms128m
+  ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+  JWT_SECRET: ${JWT_SECRET}
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
+  MYSQL_USER: ${MYSQL_USER}
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
+  SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-java-service: &java-service
+  restart: unless-stopped
+  environment: *java-env
+  logging: *default-logging
+
+services:
+  # =================================================================
+  # PERSISTENCIA
+  # =================================================================
+  mysql:
+    image: mysql:8
+    container_name: donatrack-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    container_name: donatrack-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # =================================================================
+  # MENSAJERÍA Y AUTOMATIZACIÓN
+  # =================================================================
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: donatrack-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: donatrack-n8n
+    restart: unless-stopped
+    environment:
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      N8N_HOST: ${VM_PUBLIC_IP}
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://${VM_PUBLIC_IP}:5678/
+      N8N_SECURE_COOKIE: "false"
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+    ports:
+      - "5678:5678"
+    depends_on:
+      - rabbitmq
+
+  # =================================================================
+  # OBSERVABILIDAD
+  # =================================================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: donatrack-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus-prod.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: donatrack-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: donatrack-zipkin
+    restart: unless-stopped
+    ports:
+      - "9411:9411"
+
+  # =================================================================
+  # SERVICIOS JAVA (6 módulos, perfil prod)
+  # =================================================================
+  autenticacion-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: autenticacion-service
+    container_name: donatrack-autenticacion
+    environment:
+      <<: *java-env
+      MYSQL_DATABASE: autenticacion_database
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  donaciones-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: donaciones-service
+    container_name: donatrack-donaciones
+    environment:
+      <<: *java-env
+      MYSQL_DATABASE: donaciones_database
+      PUBLIC_BASE_URL: http://${VM_PUBLIC_IP}:8080
+      S3_ENDPOINT: ${S3_ENDPOINT}
+      S3_REGION: ${S3_REGION}
+      S3_BUCKET: ${S3_BUCKET}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notificaciones-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: notificaciones-service
+    container_name: donatrack-notificaciones
+    environment:
+      <<: *java-env
+      MYSQL_DATABASE: notificaciones_database
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_WHATSAPP_NUMBER: ${TWILIO_WHATSAPP_NUMBER}
+      TWILIO_SMS_NUMBER: ${TWILIO_SMS_NUMBER}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  incentivos-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: incentivos-service
+    container_name: donatrack-incentivos
+    environment:
+      <<: *java-env
+      MYSQL_DATABASE: incentivos_db
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  logistica-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: logistica-service
+    container_name: donatrack-logistica
+    environment:
+      <<: *java-env
+      MONGODB_URI: mongodb://mongo:27017/logistica_database
+      FRONTEND_TRACKING_URL: http://${VM_PUBLIC_IP}:8084/seguimiento
+      DISILAB_BASE_URL: ${DISILAB_BASE_URL}
+      DISILAB_CLIENT_SECRET: ${DISILAB_CLIENT_SECRET}
+      DISILAB_API_KEY: ${DISILAB_API_KEY}
+    ports:
+      - "8083:8083"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  frontend-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: frontend-service
+    container_name: donatrack-frontend
+    environment:
+      <<: *java-env
+      AUTENTICACION_URL: http://autenticacion-service:8085
+      DONACIONES_URL: http://donaciones-service:8080
+      NOTIFICACIONES_URL: http://notificaciones-service:8081
+      INCENTIVOS_URL: http://incentivos-service:8082
+      LOGISTICA_URL: http://logistica-service:8083
+    ports:
+      - "8084:8084"
+    depends_on:
+      - autenticacion-service
+      - donaciones-service
+      - notificaciones-service
+      - incentivos-service
+      - logistica-service
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: donatrack-ngrok
+    restart: unless-stopped
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+    command:
+      - "http"
+      - "--url=${NGROK_DOMAIN}"
+      - "http://logistica-service:8083"
+    depends_on:
+      - logistica-service
+
+volumes:
+  mysql_data:
+  mongo_data:
+  rabbitmq_data:
+  prometheus_data:
+  grafana_data:
+

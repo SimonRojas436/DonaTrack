@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="vencidasTable(donacionesList, accionUrl, botonTexto, botonIcono, botonVariant, servicioCaido)">
+    <!-- CASO VACÍO (SERVICIO ACTIVO SIN REGISTROS) -->
+    <div th:if="${(donacionesList == null or donacionesList.empty) and !servicioCaido}" class="text-center py-5">
+        <i class="bi bi-inbox display-4 d-block mb-3 text-muted opacity-50"></i>
+        <p class="text-muted mb-0">No hay donaciones disponibles para marcar como vencidas.</p>
+    </div>
+
+    <!-- CASO SERVICIO CAÍDO (NUBECITA) -->
+    <div th:if="${(donacionesList == null or donacionesList.empty) and servicioCaido}" class="text-center py-5">
+        <i class="bi bi-cloud-slash display-4 d-block mb-3 text-muted opacity-50"></i>
+        <p class="text-muted mb-0">No se pudieron cargar las donaciones disponibles.</p>
+    </div>
+
+    <div th:if="${donacionesList != null and !donacionesList.empty}" class="table-responsive">
+        <table class="table table-hover align-middle text-center mb-0">
+            <thead class="table-light align-middle text-center">
+            <tr>
+                <th scope="col" class="py-3 text-center">#</th>
+                <th scope="col" class="py-3 text-center">Categoría / Subcategoría</th>
+                <th scope="col" class="py-3 text-center">Estado</th>
+                <th scope="col" class="py-3 text-center">Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="donacion, stat : ${donacionesList}">
+                <td class="fw-semibold text-secondary text-center" th:text="${stat.count + '#'}">1</td>
+                <td class="text-center">
+                    <div class="fw-semibold text-dark" th:text="${donacion.categoria}">Categoría</div>
+                    <small class="text-muted" th:text="${donacion.subcategoria}">Subcategoría</small>
+                </td>
+                <td class="text-center">
+                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2"
+                          th:text="${donacion.estado}">EN_DEPOSITO</span>
+                </td>
+                <td class="text-center">
+                    <form th:action="@{${accionUrl}}" method="post" class="d-inline">
+                        <input type="hidden" name="donacionId" th:value="${donacion.id}" />
+                        <button type="submit"
+                                class="btn btn-sm rounded-3"
+                                th:classappend="${botonVariant != null ? botonVariant : 'btn-warning'}"
+                                title="Marcar como vencida">
+                            <i class="bi" th:classappend="${botonIcono != null ? botonIcono : 'bi-clock-history'}"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

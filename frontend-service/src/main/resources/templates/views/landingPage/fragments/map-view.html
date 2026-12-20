@@ -1,0 +1,220 @@
+<th:block th:fragment="mapView(mapId, height, lat, lng, zoom, entregasPorBeneficiario, donacionesRecientes, nombresBeneficiarios)">
+    <div class="bg-white rounded-4 p-2 shadow-lg position-relative border border-slate-200">
+        <div th:id="${mapId}"
+             class="w-100 rounded-3 overflow-hidden"
+             th:style="|height: ${height ?: '380px'}; min-height: 250px; z-index: 1;|"></div>
+    </div>
+
+    <!-- Modal de detalle de entregas al hacer clic en un marcador -->
+    <div class="modal fade text-dark" th:id="|modalDetalleMapa-${mapId}|" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header bg-dark text-white border-0 px-4 py-3">
+                    <div>
+                        <span class="badge bg-success-subtle text-success rounded-pill mb-1">
+                            <i class="bi bi-check-circle-fill me-1"></i>Entregas Confirmadas
+                        </span>
+                        <h5 class="modal-title fw-bold mb-0" th:id="|tituloModalMapa-${mapId}|">Entidad Beneficiaria</h5>
+                        <small class="text-white-50" th:id="|subtituloModalMapa-${mapId}|"></small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body p-4 bg-light" th:id="|cuerpoModalMapa-${mapId}|">
+                </div>
+
+                <div class="modal-footer border-0 bg-white px-4 py-3">
+                    <button type="button" class="btn btn-dark rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        window.__mapViewConfig = {
+            mapId: /*[[${mapId}]]*/ 'landing-map',
+            lat: /*[[${lat ?: -34.5985}]]*/ -34.5985,
+            lng: /*[[${lng ?: -58.4201}]]*/ -58.4201,
+            zoom: /*[[${zoom ?: 12}]]*/ 12,
+            entregasPorBeneficiario: /*[[${entregasPorBeneficiario}]]*/ [],
+            donacionesRecientes: /*[[${donacionesRecientes}]]*/ [],
+            nombresBeneficiarios: /*[[${nombresBeneficiarios}]]*/ {}
+        };
+    </script>
+
+    <script th:inline="none">
+        (function initEntregasMap() {
+            const cfg = window.__mapViewConfig || {};
+            const mapId = cfg.mapId || 'landing-map';
+            const mapContainer = document.getElementById(mapId);
+            if (!mapContainer || typeof L === 'undefined') return;
+
+            const gruposEntregas = Array.isArray(cfg.entregasPorBeneficiario) ? cfg.entregasPorBeneficiario : [];
+            const donacionesRecientes = Array.isArray(cfg.donacionesRecientes) ? cfg.donacionesRecientes : [];
+            const nombresBeneficiarios = (cfg.nombresBeneficiarios && typeof cfg.nombresBeneficiarios === 'object')
+                ? cfg.nombresBeneficiarios
+                : {};
+
+            const donacionesPorId = {};
+            donacionesRecientes.forEach(d => {
+                if (d && d.id) donacionesPorId[d.id] = d;
+            });
+
+            const map = L.map(mapId, { scrollWheelZoom: false }).setView([cfg.lat, cfg.lng], cfg.zoom);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            const modalEl = document.getElementById('modalDetalleMapa-' + mapId);
+            const tituloEl = document.getElementById('tituloModalMapa-' + mapId);
+            const subtituloEl = document.getElementById('subtituloModalMapa-' + mapId);
+            const cuerpoEl = document.getElementById('cuerpoModalMapa-' + mapId);
+
+            let bsModal = null;
+            function getBsModal() {
+                if (!modalEl || typeof bootstrap === 'undefined') return null;
+                if (!bsModal) bsModal = new bootstrap.Modal(modalEl);
+                return bsModal;
+            }
+
+            function abrirDetalleGrupo(nombreBeneficiario, direccion, entregas) {
+                const modal = getBsModal();
+                if (!modal || !tituloEl || !subtituloEl || !cuerpoEl) return;
+
+                const total = Array.isArray(entregas) ? entregas.length : 0;
+                // 1. Título con el nombre de la entidad (nunca el ID)
+                tituloEl.textContent = nombreBeneficiario || 'Entidad Beneficiaria';
+                subtituloEl.textContent = `${direccion ? direccion + ' • ' : ''}${total} entrega(s) registrada(s)`;
+
+                if (!total) {
+                    cuerpoEl.innerHTML = '<p class="text-muted mb-0">No hay entregas para mostrar en esta ubicación.</p>';
+                    modal.show();
+                    return;
+                }
+
+                const cardsHtml = entregas.map((entrega, idx) => {
+                    const donacion = entrega.donacionId ? donacionesPorId[entrega.donacionId] : null;
+                    const categoriaTexto = donacion
+                        ? [donacion.categoria, donacion.subcategoria].filter(Boolean).join(' • ')
+                        : null;
+
+                    const bienesHtml = (donacion && Array.isArray(donacion.bienes) && donacion.bienes.length > 0)
+                        ? `<div class="mt-2 pt-2 border-top">
+                               <div class="small fw-semibold text-secondary mb-1">Insumos:</div>
+                               <ul class="list-unstyled mb-0 small">
+                                   ${donacion.bienes.map(b => `
+                                       <li class="d-flex justify-content-between py-1">
+                                           <span>${b.nombre || 'Insumo'} ${b.marca ? `<span class="text-muted">(${b.marca})</span>` : ''}</span>
+                                           <span class="fw-semibold">${b.cantidad ?? ''} ${b.unidadMedida ? b.unidadMedida.toLowerCase() : ''}</span>
+                                       </li>
+                                   `).join('')}
+                               </ul>
+                           </div>`
+                        : '';
+
+                    const fotosHtml = (Array.isArray(entrega.urlFotos) && entrega.urlFotos.length > 0)
+                        ? `<div class="mt-2 pt-2 border-top d-flex flex-wrap gap-2">
+                               ${entrega.urlFotos.map(url => `
+                                   <a href="${url}" target="_blank" rel="noopener">
+                                       <img src="${url}" alt="Comprobante de entrega" class="rounded-3 border" style="width: 64px; height: 64px; object-fit: cover;">
+                                   </a>
+                               `).join('')}
+                           </div>`
+                        : '';
+
+                    // 2. Sin el campo "Donación: <donacionId>"
+                    return `
+                        <div class="card border-0 shadow-sm rounded-4 bg-white p-3 ${idx < total - 1 ? 'mb-3' : ''}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-dark">
+                                    Entrega #${idx + 1}${categoriaTexto ? ` <span class="text-muted fw-normal">• ${categoriaTexto}</span>` : ''}
+                                </span>
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">
+                                    ${entrega.estadoEntrega || 'ENTREGADA'}
+                                </span>
+                            </div>
+                            <div class="row g-2 small text-secondary">
+                                <div class="col-12 col-sm-6">
+                                    <strong>Peso / Vol.:</strong> ${entrega.pesoKg ?? 0} kg • ${entrega.volumenM3 ?? 0} m³
+                                </div>
+                                ${entrega.camion && entrega.camion.patente ? `
+                                    <div class="col-12 col-sm-6">
+                                        <strong>Camión:</strong> ${entrega.camion.patente}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            ${bienesHtml}
+                            ${fotosHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                cuerpoEl.innerHTML = cardsHtml;
+                modal.show();
+            }
+
+            const bounds = [];
+
+            if (Array.isArray(gruposEntregas) && gruposEntregas.length > 0) {
+                gruposEntregas.forEach(grupo => {
+                    const entregas = Array.isArray(grupo.entregas) ? grupo.entregas : [];
+                    const primeraConUbicacion = entregas.find(e => e && e.destino && e.destino.ubicacion);
+                    const ubicacion = primeraConUbicacion ? primeraConUbicacion.destino.ubicacion : null;
+
+                    if (!ubicacion || ubicacion.latitud == null || ubicacion.longitud == null) {
+                        return;
+                    }
+
+                    const mLat = Number(ubicacion.latitud);
+                    const mLng = Number(ubicacion.longitud);
+                    if (Number.isNaN(mLat) || Number.isNaN(mLng)) {
+                        return;
+                    }
+
+                    // 3. Resolvemos el nombre del beneficiario para el pin y el modal
+                    const nombreBeneficiario = (grupo.beneficiarioId && nombresBeneficiarios[grupo.beneficiarioId])
+                        ? nombresBeneficiarios[grupo.beneficiarioId]
+                        : 'Entidad Beneficiaria';
+
+                    const count = entregas.length;
+                    const pinHtml = count > 1
+                        ? `<div class="d-flex align-items-center justify-content-center rounded-circle bg-dark text-white fw-bold shadow"
+                                style="width: 34px; height: 34px; border: 3px solid #fff; font-size: 13px;">${count}</div>`
+                        : `<div class="d-flex align-items-center justify-content-center rounded-circle bg-dark text-white shadow"
+                                style="width: 24px; height: 24px; border: 3px solid #fff;">
+                               <i class="bi bi-geo-alt-fill" style="font-size: 12px;"></i>
+                           </div>`;
+
+                    const pinIcon = L.divIcon({
+                        className: 'donatrack-pin',
+                        html: pinHtml,
+                        iconSize: count > 1 ? [34, 34] : [24, 24],
+                        iconAnchor: count > 1 ? [17, 17] : [12, 12]
+                    });
+
+                    const marker = L.marker([mLat, mLng], { icon: pinIcon }).addTo(map);
+                    bounds.push([mLat, mLng]);
+
+                    marker.bindTooltip(
+                        `${nombreBeneficiario} (${count} ${count === 1 ? 'entrega' : 'entregas'})`,
+                        { direction: 'top' }
+                    );
+
+                    marker.on('click', () => {
+                        abrirDetalleGrupo(nombreBeneficiario, ubicacion.direccion, entregas);
+                    });
+                });
+            }
+
+            if (bounds.length > 0) {
+                map.fitBounds(bounds, { padding: [35, 35], maxZoom: 14 });
+            }
+
+            setTimeout(() => map.invalidateSize(), 200);
+        })();
+    </script>
+</th:block>

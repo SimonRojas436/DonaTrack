@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="necesidadesTable(necesidadesList, servicioCaido)" class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="table-responsive mb-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary small text-uppercase">
+            <tr>
+                <th scope="col" class="py-3 px-4">Subcategoría</th>
+                <th scope="col" class="py-3 px-3">Descripción</th>
+                <th scope="col" class="py-3 px-3 text-center">Asignado / Requerido</th>
+                <th scope="col" class="py-3 px-3 text-center">Cobertura</th>
+                <th scope="col" class="py-3 px-3 text-center">Tipo</th>
+                <th scope="col" class="py-3 px-3 text-center">Periodicidad</th>
+                <th scope="col" class="py-3 px-4 text-center">Fecha Inicio</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- CASO CON REGISTROS -->
+            <tr th:each="nec : ${necesidadesList}">
+                <td class="py-3 px-4 fw-bold text-dark text-nowrap" th:text="${nec.subcategoria}">Subcategoría</td>
+
+                <td class="py-3 px-3 text-muted small text-truncate" style="max-width: 200px;" th:text="${nec.descripcion}">
+                    Descripción del insumo
+                </td>
+
+                <td class="py-3 px-3 text-center text-nowrap">
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-bold">
+                        <span class="text-success" th:text="${nec.cantidadAsignada}">0</span> / <span th:text="${nec.cantidadRequerida}">100</span> <span class="text-muted small" th:text="${nec.unidadMedida}">kg</span>
+                    </span>
+                </td>
+
+                <td class="py-3 px-3 text-center" style="min-width: 140px;">
+                    <div class="d-flex align-items-center justify-content-between mb-1 small fw-semibold">
+                        <span th:if="${nec.satisfecha}" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1 text-nowrap">
+                            <i class="bi bi-check-circle-fill me-1"></i>Satisfecha
+                        </span>
+                        <span th:unless="${nec.satisfecha}" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-1 text-nowrap">
+                            <i class="bi bi-clock-history me-1"></i>En proceso
+                        </span>
+                        <span class="text-muted small" th:text="|${#numbers.formatDecimal(nec.porcentajeCobertura, 1, 1)}%|">0.0%</span>
+                    </div>
+                    <div class="progress rounded-pill bg-light border" style="height: 6px;">
+                        <div class="progress-bar rounded-pill"
+                             th:classappend="${nec.porcentajeCobertura <= 50} ? 'bg-danger' : (${nec.porcentajeCobertura < 100} ? 'bg-warning' : 'bg-success')"
+                             role="progressbar"
+                             th:style="|width: ${nec.porcentajeCobertura}%;|"
+                             th:aria-valuenow="${nec.porcentajeCobertura}"
+                             aria-valuemin="0"
+                             aria-valuemax="100"></div>
+                    </div>
+                </td>
+
+                <td class="py-3 px-3 text-center text-nowrap">
+                    <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                          th:classappend="${nec.tipo == 'RECURRENTE' || nec.tipo == 'PERIÓDICA' || nec.tipo == 'PERIODICA'} ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-info-subtle text-info-emphasis border border-info-subtle'"
+                          th:text="${nec.tipo}">EXTRAORDINARIA</span>
+                </td>
+
+                <td class="py-3 px-3 text-center text-nowrap">
+                    <span class="small text-secondary fw-semibold"
+                          th:text="${nec.periodo > 0 ? (nec.periodo + ' días') : 'Única vez'}">Única vez</span>
+                </td>
+
+                <td class="py-3 px-4 text-center text-muted small text-nowrap" th:text="${nec.fechaCreacion}">01/01/2026</td>
+            </tr>
+
+            <!-- CASO VACÍO (SERVICIO ACTIVO SIN REGISTROS) -->
+            <tr th:if="${(necesidadesList == null or #lists.isEmpty(necesidadesList)) and !servicioCaido}">
+                <td colspan="7" class="text-center py-5 px-4 text-muted">
+                    <i class="bi bi-inbox display-6 d-block mb-2 text-black-50 opacity-50"></i>
+                    <p class="mb-0 fw-semibold">No se encontraron necesidades registradas.</p>
+                </td>
+            </tr>
+
+            <!-- CASO SERVICIO CAÍDO (NUBECITA) -->
+            <tr th:if="${(necesidadesList == null or #lists.isEmpty(necesidadesList)) and servicioCaido}">
+                <td colspan="7" class="text-center py-5 px-4 text-muted">
+                    <i class="bi bi-cloud-slash display-6 d-block mb-2 text-black-50 opacity-50"></i>
+                    <p class="mb-0 fw-semibold">No se pudieron cargar las necesidades registradas.</p>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

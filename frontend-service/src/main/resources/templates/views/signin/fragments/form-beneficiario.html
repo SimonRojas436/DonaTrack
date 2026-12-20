@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<form th:fragment="formBeneficiario"
+      id="formBeneficiario"
+      th:action="@{/signin/beneficiario}"
+      method="post"
+      enctype="multipart/form-data"
+      novalidate>
+
+    <div th:replace="~{common/fragments/form-field :: formField(
+        label='Razón Social*', name='razonSocial', type='text', value=null,
+        placeholder='Comedor Escobar Sonrisas', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+
+    <div th:replace="~{common/fragments/form-field :: formField(
+        label='Descripción*', name='descripcion', type='text', value=null,
+        placeholder='Descripción de la entidad beneficiaria', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+
+    <div th:replace="~{common/fragments/image-uploader :: imageUploader(
+        inputName='foto',
+        label='Foto de la Entidad*',
+        required=true,
+        accept='image/*'
+    )}"></div>
+
+    <div class="p-3 bg-light border rounded-3 mb-3">
+        <span class="fw-semibold text-dark small d-block mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Ubicación de la Entidad</span>
+
+        <div th:replace="~{common/fragments/form-field :: formField(
+            label='Dirección*', name='direccion', type='text', value=null,
+            placeholder='Av. Siempreviva 742', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+        )}"></div>
+
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <button type="button" id="btnGeocoding" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-geo-alt me-1"></i>Obtener coordenadas
+            </button>
+            <div id="geocodingEstado" class="small text-muted d-none"></div>
+        </div>
+
+        <div id="geocodingSugerencias" class="mb-2 d-none">
+            <div class="list-group list-group-flush border rounded-3 bg-white"></div>
+        </div>
+
+        <div class="row g-2 mb-0">
+            <div class="col-12 col-sm-6">
+                <div th:replace="~{common/fragments/form-field :: formField(
+                    label='Latitud*', name='latitud', type='number', value=null,
+                    placeholder='-34.6037', required=true, step='any', helpText='Coordenadas de ubicación', errorMessage=null, min='-90', max='90'
+                )}"></div>
+            </div>
+            <div class="col-12 col-sm-6">
+                <div th:replace="~{common/fragments/form-field :: formField(
+                    label='Longitud*', name='longitud', type='number', value=null,
+                    placeholder='-58.3816', required=true, step='any', helpText=null, errorMessage=null, min='-180', max='180'
+                )}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-2 mb-3">
+        <div class="col-12 col-sm-6">
+            <div th:replace="~{common/fragments/form-field :: formField(
+                label='Email Institucional*', name='email', type='email', value=null,
+                placeholder='comedor@entidad.org', required=true, helpText='Email oficial de la entidad', errorMessage=null, step=null, min=null, max=null
+            )}"></div>
+        </div>
+        <div class="col-12 col-sm-6">
+            <div th:replace="~{common/fragments/form-field :: formField(
+                label='Teléfono', name='telefono', type='tel', value=null,
+                placeholder='+54 11 2222-3333', required=false, helpText=null, errorMessage=null, step=null, min=null, max=null
+            )}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{common/fragments/form-field :: formField(
+        label='Correos de Representantes*', name='correosRepresentantes', type='text', value=null,
+        placeholder='representante1@entidad.org, representante2@entidad.org', required=true, helpText='Emails de los representantes (separados por coma)', errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+
+    <div th:replace="~{common/fragments/form-field :: formField(
+        label='Contraseña*', name='password', type='password', value=null,
+        placeholder='Mínimo 8 caracteres', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+    <div id="password-error-beneficiario" class="small text-danger mt-1 d-none">
+        La contraseña debe tener al menos 8 caracteres.
+    </div>
+
+    <div th:replace="~{common/fragments/button :: button(
+        text='Registrar Entidad Beneficiaria', href=null, icon='bi-heart-fill', type='submit', customClass='w-100 touch-target'
+    )}"></div>
+</form>
+</html>

@@ -1,0 +1,143 @@
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Incentivos y Misiones - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-11">
+
+                <!-- 1. CABECERA -->
+                <div th:replace="~{common/fragments/page-header :: pageHeader(
+                    badgeText='Gamificación & Impacto',
+                    badgeIcon='bi-stars',
+                    title='Incentivos y Misiones',
+                    description='Avanza en tu secuencia de misiones, desbloquea insignias y sube de categoría.',
+                    centered=true
+                )}"></div>
+
+                <!-- 2. ALERTA GLOBAL -->
+                <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+                <!-- 3. SECUENCIA DE MISIONES (3 PANELES) -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="h5 fw-bold text-dark mb-1">Tu Hoja de Ruta de Misiones</h2>
+                            <p class="text-muted small mb-0">Secuencia personalizada según tu nivel de donaciones</p>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary fw-semibold rounded-pill px-3 py-2"
+                              th:if="${secuencia != null and tipoMensaje != 'danger'}">
+                            <i class="bi bi-compass me-1"></i> Secuencia Activa
+                        </span>
+                    </div>
+
+                    <div class="row g-3 align-items-stretch"
+                         th:if="${secuencia != null && (secuencia.misionAnterior != null || secuencia.misionActual != null || secuencia.misionSiguiente != null)}">
+                        <!-- Misión Anterior -->
+                        <div th:replace="~{views/incentivos/fragments/sequence-card :: sequenceCard(mision=${secuencia.misionAnterior}, misionProgreso=null, tipo='ANTERIOR')}"></div>
+                        <!-- Misión Actual -->
+                        <div th:replace="~{views/incentivos/fragments/sequence-card :: sequenceCard(mision=null, misionProgreso=${secuencia.misionActual}, tipo='ACTUAL')}"></div>
+                        <!-- Misión Siguiente -->
+                        <div th:replace="~{views/incentivos/fragments/sequence-card :: sequenceCard(mision=${secuencia.misionSiguiente}, misionProgreso=null, tipo='SIGUIENTE')}"></div>
+                    </div>
+
+                    <!-- Estado Vacío (Servicio activo sin misiones) -->
+                    <div class="text-center py-4 text-muted"
+                         th:if="${(secuencia == null || (secuencia.misionAnterior == null && secuencia.misionActual == null && secuencia.misionSiguiente == null)) and tipoMensaje != 'danger'}">
+                        <i class="bi bi-compass display-6 opacity-50 d-block mb-2"></i>
+                        <p class="mb-0 small">No tienes misiones asignadas en este momento.</p>
+                    </div>
+
+                    <!-- Estado Servicio Caído (Nubecita) -->
+                    <div class="text-center py-4 text-muted"
+                         th:if="${tipoMensaje == 'danger'}">
+                        <i class="bi bi-cloud-slash display-6 opacity-50 d-block mb-2"></i>
+                        <p class="mb-0 small">No se pudieron obtener las misiones en este momento.</p>
+                    </div>
+                </div>
+
+                <!-- 4. COLECCIÓN DE INSIGNIAS -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="h5 fw-bold text-dark mb-1">Mis Insignias y Logros</h2>
+                            <p class="text-muted small mb-0">Colección completa de reconocimientos de la plataforma</p>
+                        </div>
+                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-bold"
+                              th:if="${!#lists.isEmpty(todasLasInsignias)}"
+                              th:text="|${#lists.size(insigniasObtenidas)} / ${#lists.size(todasLasInsignias)} Desbloqueadas|">
+                            0 / 0 Desbloqueadas
+                        </span>
+                    </div>
+
+                    <!-- Si hay insignias las muestra -->
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3" th:if="${!#lists.isEmpty(todasLasInsignias)}">
+                        <th:block th:each="insignia : ${todasLasInsignias}">
+                            <div th:replace="~{views/incentivos/fragments/badge-card :: badgeCard(insignia=${insignia}, obtenida=${#lists.contains(insigniasObtenidas, insignia)})}"></div>
+                        </th:block>
+                    </div>
+
+                    <!-- Estado Vacío (Servicio activo sin insignias) -->
+                    <div class="text-center py-4 text-muted"
+                         th:if="${#lists.isEmpty(todasLasInsignias) and tipoMensaje != 'danger'}">
+                        <i class="bi bi-award display-6 opacity-50 d-block mb-2"></i>
+                        <p class="mb-0 small">No hay insignias disponibles en este momento.</p>
+                    </div>
+
+                    <!-- Estado Servicio Caído (Nubecita) -->
+                    <div class="text-center py-4 text-muted"
+                         th:if="${#lists.isEmpty(todasLasInsignias) and tipoMensaje == 'danger'}">
+                        <i class="bi bi-cloud-slash display-6 opacity-50 d-block mb-2"></i>
+                        <p class="mb-0 small">No se pudieron obtener las insignias en este momento.</p>
+                    </div>
+                </div>
+
+                <!-- 5. CATEGORÍA DEL DONANTE -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h2 class="h5 fw-bold text-dark mb-3">Mi Categoría Actual</h2>
+
+                    <div class="d-flex align-items-center gap-4" th:if="${categoriaActual != 'No disponible'}">
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center p-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-award-fill text-primary display-6"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h3 class="h5 fw-bold text-dark mb-1" th:text="${categoriaActual}">Donante Plata</h3>
+                            <p class="text-muted small mb-2" th:text="|Has realizado ${donacionesRealizadas} donaciones completadas|">0 donaciones</p>
+
+                            <div class="progress mb-2 rounded-pill" style="height: 10px;">
+                                <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated rounded-pill"
+                                     th:style="'width: ' + ${donacionesParaSiguienteNivel > 0 ? (donacionesRealizadas * 100 / (donacionesRealizadas + donacionesParaSiguienteNivel)) : 100} + '%'"></div>
+                            </div>
+
+                            <span class="text-muted small">
+                                Te faltan <strong class="text-dark" th:text="${donacionesParaSiguienteNivel}">2</strong> donaciones más para alcanzar el nivel <strong class="text-primary" th:text="${siguienteCategoriaDescripcion}">Oro</strong>.
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Estado Vacío (Servicio activo sin categoría) -->
+                    <div class="text-center py-4 text-muted"
+                         th:if="${categoriaActual == 'No disponible' and tipoMensaje != 'danger'}">
+                        <i class="bi bi-award display-6 opacity-50 d-block mb-2"></i>
+                        <p class="mb-0 small">No tienes una categoría asignada en este momento.</p>
+                    </div>
+
+                    <!-- Estado Servicio Caído (Nubecita) -->
+                    <div class="text-center py-4 text-muted"
+                         th:if="${categoriaActual == 'No disponible' and tipoMensaje == 'danger'}">
+                        <i class="bi bi-cloud-slash display-6 opacity-50 d-block mb-2"></i>
+                        <p class="mb-0 small">No se pudo obtener la categoría en este momento.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

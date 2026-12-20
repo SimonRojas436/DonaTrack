@@ -1,0 +1,81 @@
+server:
+  port: 8084
+  tomcat:
+    max-part-count: 100
+
+spring:
+  application:
+    name: frontend-service
+  profiles:
+    active: prod
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# ===================================================================
+# OBSERVABILIDAD, MÉTRICAS Y TRAZAS (Actuator / Prometheus / Zipkin)
+# ===================================================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus,metrics"
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: "${ZIPKIN_URL:http://localhost:9411/api/v2/spans}"
+
+# ===================================================================
+# SEGURIDAD Y JWT
+# ===================================================================
+
+jwt:
+  secret: ${JWT_SECRET}
+
+# ===================================================================
+# RATE LIMITING (Bucket4j)
+# ===================================================================
+
+rate-limiting:
+  capacity: 100
+  duration-minutes: 1
+
+# ===================================================================
+# URLS DE MICROSERVICIOS (Valores base para mock / fallback)
+# ===================================================================
+
+services:
+  servicio-autenticacion-url: http://localhost:8085
+  servicio-donaciones-url: http://localhost:8080/servicio-donaciones
+  servicio-notificaciones-url: http://localhost:8081/servicio-notificaciones
+  servicio-incentivos-url: http://localhost:8082/servicio-incentivos
+  servicio-logistica-url: http://localhost:8083/servicio-logistica
+
+# ===================================================================
+# LOGS (Silenciar stack traces de infraestructura offline en local)
+# ===================================================================
+
+logging:
+  level:
+    zipkin2.reporter: ERROR
+    com.netflix.discovery: OFF
+    com.netflix.eureka: OFF

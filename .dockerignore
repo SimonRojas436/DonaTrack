@@ -1,0 +1,10 @@
+.git
+.idea
+.vscode
+**/target
+**/logs
+n8n_data
+*.log
+hs_err_pid*.log
+replay_pid*.log
+.env

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Cambiar Contraseña - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+
+                <!-- TARJETA PRINCIPAL -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+
+                    <!-- ENCABEZADO -->
+                    <div class="text-center mb-4">
+                        <div class="mb-3">
+                            <i class="bi bi-shield-lock display-4 text-primary"></i>
+                        </div>
+                        <h1 class="h3 fw-bold text-dark mb-2">Cambiar Contraseña</h1>
+                        <p class="text-muted small">Actualiza tu contraseña de acceso a la plataforma</p>
+                    </div>
+
+                    <!-- ALERTA DE MENSAJE -->
+                    <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+                    <!-- FORMULARIO -->
+                    <form th:action="@{/cambiar-contrasena}" method="post" novalidate>
+
+                        <!-- CONTRASEÑA ACTUAL -->
+                        <div class="mb-3">
+                            <label for="oldPassword" class="form-label fw-semibold text-dark">Contraseña Actual</label>
+                            <input type="password" class="form-control" id="oldPassword" name="oldPassword"
+                                   placeholder="••••••••" required minlength="8">
+                            <div class="form-text text-muted">Ingresa tu contraseña actual para verificar tu identidad</div>
+                        </div>
+
+                        <!-- NUEVA CONTRASEÑA -->
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label fw-semibold text-dark">Nueva Contraseña</label>
+                            <input type="password" class="form-control" id="newPassword" name="newPassword"
+                                   placeholder="••••••••" required minlength="8">
+                            <div class="form-text text-muted">La nueva contraseña debe tener al menos 8 caracteres</div>
+                        </div>
+
+                        <!-- CONFIRMAR NUEVA CONTRASEÑA -->
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="form-label fw-semibold text-dark">Confirmar Nueva Contraseña</label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                                   placeholder="••••••••" required minlength="8"
+                                   oninput="checkPasswordMatch()">
+                            <div id="passwordMatchMessage" class="form-text"></div>
+                        </div>
+
+                        <!-- BOTÓN | CAMBIAR CONTRASEÑA -->
+                        <div class="d-grid">
+                            <button type="submit" id="submitBtn"
+                                    class="btn btn-primary touch-target fw-semibold py-2.5 rounded-3">
+                                <i class="bi bi-shield-check me-2"></i>Cambiar Contraseña
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <!-- LINK VOLVER -->
+                    <div class="text-center mt-4">
+                        <a th:href="@{/home}" class="text-muted small text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i>Volver al inicio
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkPasswordMatch() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const message = document.getElementById('passwordMatchMessage');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (confirmPassword === '') {
+                message.textContent = '';
+                message.className = 'form-text';
+                submitBtn.disabled = false;
+                return;
+            }
+
+            if (newPassword === confirmPassword) {
+                message.textContent = 'Las contraseñas coinciden';
+                message.className = 'form-text text-success';
+                submitBtn.disabled = false;
+            } else {
+                message.textContent = 'Las contraseñas no coinciden';
+                message.className = 'form-text text-danger';
+                submitBtn.disabled = true;
+            }
+        }
+
+        document.getElementById('newPassword').addEventListener('input', checkPasswordMatch);
+    </script>
+
+</main>
+</body>
+</html>

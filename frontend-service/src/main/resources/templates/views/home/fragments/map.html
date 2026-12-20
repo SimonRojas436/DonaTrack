@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="map" class="h-100 w-100">
+    <div id="mapOperativo" class="h-100 w-100" style="min-height: 500px;"></div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof L === 'undefined') {
+                console.error("Leaflet (L) no está disponible todavía.");
+                return;
+            }
+
+            const map = L.map('mapOperativo').setView([-34.6037, -58.3816], 11);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            /*<![CDATA[*/
+            const entregasIniciales = /*[[${entregasMapa}]]*/ [];
+            const isBeneficiario = /*[[${#authorization.expression('hasRole(''BENEFICIARIO'')')}]]*/ false;
+            /*]]>*/
+
+            const iconCamion = L.divIcon({
+                className: 'custom-camion-marker',
+                html: `
+                    <div class="shadow d-flex align-items-center justify-content-center rounded-circle text-white"
+                         style="background-color: ${isBeneficiario ? '#198754' : '#0d6efd'}; width: 38px; height: 38px; border: 2px solid #ffffff;">
+                        <i class="bi bi-truck" style="font-size: 20px;"></i>
+                    </div>
+                `,
+                iconSize: [38, 38],
+                iconAnchor: [19, 19],
+                popupAnchor: [0, -19]
+            });
+
+            const marcadoresActivos = new Map();
+            let marcadorBase = null;
+
+            function construirPopupHtml(entrega, index) {
+                const fechaLinda = entrega.camion.fechaUltimaActualizacion
+                    ? new Date(entrega.camion.fechaUltimaActualizacion).toLocaleString('es-AR')
+                    : 'Reciente';
+
+                const direccionTxt = (entrega.destino && entrega.destino.ubicacion && entrega.destino.ubicacion.direccion)
+                    ? entrega.destino.ubicacion.direccion
+                    : 'Asignado';
+
+                const fotosHtml = (Array.isArray(entrega.urlFotos) && entrega.urlFotos.length > 0)
+                    ? `<div class="mt-2 pt-2 border-top d-flex flex-wrap gap-2">
+                           ${entrega.urlFotos.map(url => `
+                               <a href="${url}" target="_blank" rel="noopener">
+                                   <img src="${url}" alt="Comprobante de entrega" class="rounded-3 border" style="width: 64px; height: 64px; object-fit: cover;">
+                               </a>
+                           `).join('')}
+                       </div>`
+                    : '';
+
+                return `
+                    <div style="font-family: inherit; font-size: 13px;">
+                        <h6 class="fw-bold text-${isBeneficiario ? 'success' : 'primary'} mb-1">
+                            ${isBeneficiario ? 'Recepción' : 'Entrega'} #${index + 1}
+                        </h6>
+                        <p class="mb-1 text-muted small">📍 Destino: ${direccionTxt}</p>
+                        <hr class="my-1">
+                        <p class="mb-1">🚚 <b>Camión:</b> ${entrega.camion.patente || 'Sin asignar'}</p>
+                        <p class="mb-0 text-secondary" style="font-size: 11px;">⏱️ Actualizado: ${fechaLinda}</p>
+                        ${fotosHtml}
+                    </div>
+                `;
+            }
+
+            function mostrarPinPorDefecto() {
+                if (marcadorBase) return;
+                const colorPin = isBeneficiario ? '#198754' : '#0d6efd';
+                const tituloPin = isBeneficiario
+                    ? '<b>DonaTrack - Beneficiario</b><br>Punto de recepción central.'
+                    : '<b>DonaTrack</b><br>Centro operativo Buenos Aires.';
+
+                const pinBase = L.divIcon({
+                    className: '',
+                    html: `<div style="background-color: ${colorPin}; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 4px 6px rgba(0,0,0,0.2);"></div>`,
+                    iconSize: [18, 18],
+                    iconAnchor: [9, 9]
+                });
+
+                marcadorBase = L.marker([-34.6037, -58.3816], { icon: pinBase })
+                    .addTo(map)
+                    .bindPopup(tituloPin);
+            }
+
+            function quitarPinPorDefecto() {
+                if (marcadorBase) {
+                    map.removeLayer(marcadorBase);
+                    marcadorBase = null;
+                }
+            }
+
+            function renderizarEntregas(entregas) {
+                const idsVigentes = new Set();
+
+                if (Array.isArray(entregas)) {
+                    entregas.forEach(function (entrega, index) {
+                        if (!entrega.camion || entrega.camion.latitudActual == null || entrega.camion.longitudActual == null) {
+                            return;
+                        }
+
+                        const clave = entrega.id || entrega.donacionId || `idx-${index}`;
+                        idsVigentes.add(clave);
+
+                        const nuevaPos = [entrega.camion.latitudActual, entrega.camion.longitudActual];
+                        const popupHtml = construirPopupHtml(entrega, index);
+
+                        if (marcadoresActivos.has(clave)) {
+                            const marker = marcadoresActivos.get(clave);
+                            marker.setLatLng(nuevaPos);
+                            marker.setPopupContent(popupHtml);
+                        } else {
+                            const marker = L.marker(nuevaPos, { icon: iconCamion })
+                                .addTo(map)
+                                .bindPopup(popupHtml);
+                            marcadoresActivos.set(clave, marker);
+                        }
+                    });
+                }
+
+                for (const [clave, marker] of marcadoresActivos.entries()) {
+                    if (!idsVigentes.has(clave)) {
+                        map.removeLayer(marker);
+                        marcadoresActivos.delete(clave);
+                    }
+                }
+
+                if (marcadoresActivos.size === 0) {
+                    mostrarPinPorDefecto();
+                } else {
+                    quitarPinPorDefecto();
+                }
+            }
+
+            renderizarEntregas(entregasIniciales);
+
+            setInterval(async function () {
+                try {
+                    const response = await fetch('/home/entregas-mapa', {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (!response.ok) return;
+                    const entregasActualizadas = await response.json();
+                    renderizarEntregas(entregasActualizadas);
+                } catch (err) {
+                    console.warn('No se pudo refrescar la posición del camión:', err);
+                }
+            }, 5000);
+        });
+    </script>
+</div>
+</body>
+</html>

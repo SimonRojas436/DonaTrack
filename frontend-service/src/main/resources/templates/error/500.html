@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error en el Servidor | DonaTrack</title>
+
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- CSS de DonaTrack -->
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+
+    <style>
+        .error-section {
+            position: relative;
+            min-height: calc(100vh - 160px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+
+        .error-bg-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(14rem, 38vw, 32rem);
+            font-weight: 700;
+            color: var(--dt-border-color, #e2e8f0);
+            user-select: none;
+            z-index: 0;
+            line-height: 1;
+            letter-spacing: -0.05em;
+        }
+
+        .error-content {
+            position: relative;
+            z-index: 1;
+            max-width: 580px;
+        }
+
+        .error-title {
+            font-weight: 700;
+            color: var(--dt-color-text, #202124);
+            letter-spacing: -0.02em;
+        }
+
+        .error-description {
+            color: var(--dt-color-muted, #3c4043);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<!-- Header -->
+<div th:replace="~{common/layouts/fragments/header :: header}"></div>
+
+<!-- Sección central 500 -->
+<main class="error-section flex-grow-1 px-3">
+
+    <!-- Marca de agua de fondo -->
+    <div class="error-bg-number">500</div>
+
+    <!-- Contenido -->
+    <div class="error-content text-center py-5">
+        <h1 class="display-5 error-title mb-3">Estamos experimentando problemas técnicos.</h1>
+
+        <p class="error-description mb-4 lh-base">
+            Ocurrió un inconveniente inesperado al procesar tu solicitud. Nuestro equipo técnico ya fue notificado. Podés reintentar más tarde o regresar al panel principal.
+        </p>
+
+        <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
+
+            <!-- Botón negro sólido con texto blanco -->
+            <th:block th:replace="~{common/fragments/button :: button('Volver al Inicio', @{/}, 'bi-arrow-right', null, 'bg-dark text-white border-dark')}"></th:block>
+
+        </div>
+    </div>
+
+</main>
+
+<!-- Footer -->
+<div th:replace="~{common/layouts/fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

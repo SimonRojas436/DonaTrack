@@ -1,0 +1,13 @@
+<!-- common/fragments/page-header.html -->
+<th:block th:fragment="pageHeader(badgeText, badgeIcon, title, description, centered)">
+    <div th:class="${centered == true ? 'text-center mb-4' : 'd-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4'}">
+        <div>
+            <span th:if="${badgeText != null}" class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+                <i th:if="${badgeIcon != null}" class="bi me-1" th:classappend="${badgeIcon}"></i>
+                <span th:text="${badgeText}">Categoría</span>
+            </span>
+            <h1 class="h3 fw-bold text-dark mb-1" th:text="${title}">Título de la Sección</h1>
+            <p th:if="${description != null}" class="text-muted small mb-0" th:text="${description}">Descripción opcional de la vista</p>
+        </div>
+    </div>
+</th:block>

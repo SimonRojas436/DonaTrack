@@ -1,0 +1,520 @@
+/* Importación de Poppins */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+    --dt-font-main: 'Poppins', sans-serif;
+
+    --dt-color-text: #202124;
+    --dt-color-muted: #3c4043;
+
+    --dt-bg-btn-primary: #0f172a;
+    --dt-bg-btn-primary-hover: #1e293b;
+
+    --dt-border-radius-pill: 50rem;
+    --dt-border-color: #e2e8f0;
+
+    /* Colores por Rol */
+    --dt-bg-role-donante: #d7efff;
+    --dt-bg-role-beneficiario: #e9f056;
+    --dt-bg-role-admin: #351e28;
+    --dt-text-role-admin: #ffffff;
+
+    /* Colores Action Cards */
+    --dt-action-yellow: #f4c95d;
+    --dt-action-orange: #f28c38;
+    --dt-action-red: #e85d5d;
+    --dt-action-pink: #d982a6;
+    --dt-action-purple: #8b6bb1;
+    --dt-action-blue: #5b8fd9;
+    --dt-action-green: #58a77c;
+
+    /* Tokens de accesibilidad */
+    --dt-min-touch-target: 48px;
+    --dt-focus-ring: 0 0 0 3px rgba(15, 23, 42, 0.3);
+}
+
+
+/* =========================================
+   HEADERS POR ROL
+   ========================================= */
+
+.panel-header-donante {
+    background-color: var(--dt-bg-role-donante) !important;
+    color: var(--dt-color-text) !important;
+}
+
+.panel-header-beneficiario {
+    background-color: var(--dt-bg-role-beneficiario) !important;
+    color: var(--dt-color-text) !important;
+}
+
+.panel-header-admin {
+    background-color: var(--dt-bg-role-admin) !important;
+    color: var(--dt-text-role-admin) !important;
+}
+
+
+/* =========================================
+   BODY
+   ========================================= */
+
+body {
+    font-family: var(--dt-font-main);
+    color: var(--dt-color-text);
+    font-size: 0.85rem;
+}
+
+
+/* =========================================
+   MARCA Y LOGO
+   ========================================= */
+
+.navbar-brand {
+    font-size: 1.05rem;
+    letter-spacing: -0.2px;
+    color: #1a1a1a;
+}
+
+.logo-icon {
+    width: 24px;
+    height: 24px;
+}
+
+
+/* =========================================
+   ENLACES DEL HEADER
+   ========================================= */
+
+.nav-link {
+    color: var(--dt-color-muted) !important;
+    font-weight: 500;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    transition: color 0.15s ease;
+}
+
+.nav-link:hover {
+    color: #000000 !important;
+}
+
+.chevron-icon {
+    font-size: 0.7rem;
+    opacity: 0.65;
+    transition: transform 0.2s ease;
+}
+
+.dropdown-toggle::after {
+    display: none !important;
+}
+
+
+/* =========================================
+   BOTÓN DONATRACK
+   ========================================= */
+
+.btn-donatrack {
+    background-color: var(--dt-bg-btn-primary);
+    color: #ffffff !important;
+    font-weight: 500;
+    font-size: 0.85rem;
+    padding: 0.45rem 1.25rem;
+    border-radius: var(--dt-border-radius-pill);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.btn-donatrack:hover {
+    background-color: var(--dt-bg-btn-primary-hover);
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+
+/* =========================================
+   BOTÓN OUTLINE
+   ========================================= */
+
+.btn-donatrack-outline {
+    background-color: transparent;
+    color: var(--dt-color-text) !important;
+    font-weight: 500;
+    font-size: 0.85rem;
+    padding: 0.45rem 1.25rem;
+    border-radius: var(--dt-border-radius-pill);
+    border: 1px solid var(--dt-border-color);
+    transition: all 0.2s ease;
+}
+
+.btn-donatrack-outline:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+
+/* =========================================
+   INPUTS
+   ========================================= */
+
+.form-control-donatrack {
+    font-family: var(--dt-font-main);
+    font-size: 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--dt-border-color);
+    padding: 0.5rem 0.85rem;
+}
+
+.form-control-donatrack:focus {
+    border-color: var(--dt-bg-btn-primary);
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+}
+
+
+/* =========================================
+   WCAG
+   ========================================= */
+
+.touch-target,
+.btn-donatrack,
+.btn-donatrack-outline,
+.nav-link {
+    min-height: var(--dt-min-touch-target);
+    display: inline-flex;
+    align-items: center;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: none !important;
+    box-shadow: var(--dt-focus-ring) !important;
+}
+
+
+/* =========================================
+   SKELETON
+   ========================================= */
+
+.skeleton-loader {
+    background: linear-gradient(
+            90deg,
+            #f1f5f9 25%,
+            #e2e8f0 50%,
+            #f1f5f9 75%
+    );
+
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+    border-radius: 0.5rem;
+}
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+
+/* =========================================
+   SEGMENTED CONTROL
+   ========================================= */
+
+.view-toggle-group {
+    background-color: #f1f5f9;
+    padding: 3px;
+    border-radius: var(--dt-border-radius-pill);
+    display: inline-flex;
+    border: 1px solid var(--dt-border-color);
+}
+
+.view-toggle-btn {
+    border: none;
+    background: transparent;
+    padding: 0.35rem 1rem;
+    border-radius: var(--dt-border-radius-pill);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--dt-color-muted);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.view-toggle-btn.active {
+    background-color: #ffffff;
+    color: var(--dt-color-text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    font-weight: 600;
+}
+
+
+/* =========================================
+   TARJETAS Y CONTENEDORES
+   ========================================= */
+
+.dt-card {
+    background: #ffffff;
+    border: 1px solid var(--dt-border-color);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+
+/* =========================================
+   ACTION CARDS
+   ========================================= */
+
+.action-card {
+    border: none !important;
+    transition: transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15) !important;
+}
+
+
+/* Amarillo */
+
+a.action-card-yellow,
+a.action-card-yellow:visited {
+    --bs-card-bg: var(--dt-action-yellow) !important;
+    background-color: var(--dt-action-yellow) !important;
+    color: #351e28 !important;
+}
+
+a.action-card-yellow h2,
+a.action-card-yellow p {
+    color: #351e28 !important;
+}
+
+
+/* Naranja */
+
+a.action-card-orange,
+a.action-card-orange:visited {
+    --bs-card-bg: var(--dt-action-orange) !important;
+    background-color: var(--dt-action-orange) !important;
+    color: #351e28 !important;
+}
+
+a.action-card-orange h2,
+a.action-card-orange p {
+    color: #351e28 !important;
+}
+
+
+/* Rojo */
+
+a.action-card-red,
+a.action-card-red:visited {
+    --bs-card-bg: var(--dt-action-red) !important;
+    background-color: var(--dt-action-red) !important;
+    color: #351e28 !important;
+}
+
+a.action-card-red h2,
+a.action-card-red p {
+    color: #351e28 !important;
+}
+
+
+/* Rosado */
+
+a.action-card-pink,
+a.action-card-pink:visited {
+    --bs-card-bg: var(--dt-action-pink) !important;
+    background-color: var(--dt-action-pink) !important;
+    color: #351e28 !important;
+}
+
+a.action-card-pink h2,
+a.action-card-pink p {
+    color: #351e28 !important;
+}
+
+
+/* Púrpura */
+
+a.action-card-purple,
+a.action-card-purple:visited {
+    --bs-card-bg: var(--dt-action-purple) !important;
+    background-color: var(--dt-action-purple) !important;
+    color: #351e28 !important;
+}
+
+a.action-card-purple h2,
+a.action-card-purple p {
+    color: #351e28 !important;
+}
+
+
+/* Azul */
+
+a.action-card-blue,
+a.action-card-blue:visited {
+    --bs-card-bg: var(--dt-action-blue) !important;
+    background-color: var(--dt-action-blue) !important;
+    color: #351e28 !important;
+}
+
+a.action-card-blue h2,
+a.action-card-blue p {
+    color: #351e28 !important;
+}
+
+
+/* Verde */
+
+a.action-card-green,
+a.action-card-green:visited {
+    --bs-card-bg: var(--dt-action-green) !important;
+    background-color: var(--dt-action-green) !important;
+    color: #351e28 !important;
+}
+
+a.action-card-green h2,
+a.action-card-green p {
+    color: #351e28 !important;
+}
+
+
+/* Ícono */
+
+.action-card-icon {
+    background-color: rgba(255, 255, 255, 0.22) !important;
+    color: inherit !important;
+}
+
+.action-card:hover .action-card-icon {
+    background-color: rgba(255, 255, 255, 0.32) !important;
+}
+
+
+
+/* =========================================
+   TABLA
+   ========================================= */
+
+.dt-table {
+    margin-bottom: 0;
+    width: 100%;
+}
+
+.dt-table th {
+    background-color: #f8fafc;
+    color: var(--dt-color-muted);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--dt-border-color);
+}
+
+.dt-table td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--dt-color-text);
+}
+
+.dt-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dt-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+
+/* =========================================
+   BADGES
+   ========================================= */
+
+.dt-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--dt-border-radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-pendiente {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-entregado {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+/* =========================================
+   SEGMENTED CONTROL (HOME TABS)
+   ========================================= */
+
+.dt-segmented-control {
+    background-color: #f1f5f9;
+    padding: 4px;
+    border-radius: var(--dt-border-radius-pill);
+    border: 1px solid var(--dt-border-color);
+    display: inline-flex;
+}
+
+.dt-segmented-control .nav-pills {
+    margin: 0;
+    gap: 4px;
+}
+
+.dt-segmented-control .nav-link {
+    color: var(--dt-color-muted) !important;
+    font-weight: 500;
+    font-size: 0.85rem;
+    padding: 0.45rem 1.25rem !important;
+    border-radius: var(--dt-border-radius-pill) !important;
+    transition: all 0.2s ease-in-out;
+    border: none !important;
+    background: transparent !important;
+    min-height: auto !important; /* Desactiva el touch-target forzado de 48px que lo abultaba */
+}
+
+.dt-segmented-control .nav-link:hover {
+    color: var(--dt-color-text) !important;
+}
+
+/* OPCIÓN A: Píldora con el azul de tu paleta (--dt-action-blue: #5b8fd9) */
+.dt-segmented-control .nav-link.active {
+    background-color: var(--dt-action-blue) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(91, 143, 217, 0.35) !important;
+}
+
+/* =========================================
+   TICKET CARDS (IMPACTO LANDING PAGE)
+   ========================================= */
+
+.dt-ticket-card {
+    background-color: #ffffff;
+    border-radius: 1.25rem;
+    border: 1px solid var(--dt-border-color);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dt-ticket-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.11);
+}
+
+.dt-ticket-divider {
+    border-top: 1.5px dashed #e2e8f0;
+    margin: 1rem 0;
+}

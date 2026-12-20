@@ -1,0 +1,18 @@
+<th:block th:fragment="statusBadge(text, variant, icon, showSpinner)">
+    <span class="badge rounded-pill px-3 py-2 fw-semibold"
+          th:classappend="|bg-${variant ?: 'secondary'}-subtle text-${variant == 'warning' ? 'warning-emphasis' : (variant ?: 'secondary')}|">
+
+        <!-- Spinner para estados de carga/procesamiento -->
+        <span th:if="${showSpinner == true}"
+              class="spinner-border spinner-border-sm me-1"
+              role="status"
+              aria-hidden="true"></span>
+
+        <!-- Ícono Bootstrap -->
+        <i th:if="${icon != null and (showSpinner == null or !showSpinner)}"
+           class="bi"
+           th:classappend="${icon} + ' me-1'"></i>
+
+        <span th:text="${text}">Estado</span>
+    </span>
+</th:block>

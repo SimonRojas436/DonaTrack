@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Carga Masiva - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+
+                <!-- TARJETA PRINCIPAL -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+
+                    <!-- ENCABEZADO UNIFICADO -->
+                    <div th:replace="~{common/fragments/page-header :: pageHeader(
+                        badgeText='Carga Masiva',
+                        badgeIcon='bi-cloud-arrow-up',
+                        title='Importaciones del Sistema',
+                        description='Subí archivos CSV para importar lotes de donantes, donaciones o entidades beneficiarias.',
+                        centered=true
+                    )}"></div>
+
+                    <!-- ALERTA DE MENSAJE (FRAGMENTO REUTILIZABLE) -->
+                    <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+                    <!-- FORMULARIO DE CARGA DE ARCHIVO (DROPZONE) -->
+                    <form th:action="@{/dashboard-admin/importaciones/subir}" method="post" enctype="multipart/form-data" class="mb-5">
+                        <div id="dropzone" class="border border-2 border-dashed rounded-4 p-4 p-md-5 text-center bg-light position-relative transition"
+                             style="border-style: dashed !important; border-color: #cbd5e1 !important;">
+
+                            <input type="file" id="csvFile" name="file" accept=".csv"
+                                   class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer"
+                                   style="z-index: 5;"
+                                   required onchange="actualizarEstadoArchivo(this)"
+                                   th:disabled="${tipoMensaje == 'danger'}">
+
+                            <!-- ESTADO 1: SIN ARCHIVO SELECCIONADO -->
+                            <div id="fileEmpty">
+                                <i class="bi bi-file-earmark-arrow-up display-4 text-primary mb-3 d-block"></i>
+                                <span class="fw-semibold text-dark d-block mb-1">
+                                    Arrastrá tu archivo CSV acá o hacé clic para explorar
+                                </span>
+                                <small class="text-muted d-block mb-3">Admite únicamente archivos con extensión .csv (máximo 10MB)</small>
+
+                                <button type="button" class="btn btn-donatrack-outline px-4 touch-target fw-semibold"
+                                        th:disabled="${tipoMensaje == 'danger'}">
+                                    <i class="bi bi-folder2-open me-2"></i>Examinar Archivo
+                                </button>
+                            </div>
+
+                            <!-- ESTADO 2: CON ARCHIVO SELECCIONADO -->
+                            <div id="filePreview" class="d-none py-2">
+                                <div class="d-inline-flex align-items-center gap-3 bg-white p-3 rounded-3 shadow-sm border border-success">
+                                    <div class="bg-success bg-opacity-10 text-success p-2 rounded-3">
+                                        <i class="bi bi-file-type-csv fs-2"></i>
+                                    </div>
+                                    <div class="text-start">
+                                        <span id="fileName" class="fw-bold text-dark d-block small text-truncate" style="max-width: 250px;">
+                                            archivo.csv
+                                        </span>
+                                        <small id="fileSize" class="text-muted d-block">0 KB</small>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 ms-2 position-relative"
+                                            style="z-index: 10;" onclick="quitarArchivo(event)">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-2 text-success small fw-semibold">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Archivo listo para subir
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- BOTÓN SUBIR -->
+                        <div class="d-flex justify-content-end mt-3">
+                            <th:block th:if="${tipoMensaje != 'danger'}">
+                                <th:block th:replace="~{common/fragments/button :: button(
+                                    text='Subir Archivo',
+                                    href=null,
+                                    icon='bi-upload',
+                                    type='submit',
+                                    customClass='btn-danger touch-target fw-semibold px-4 rounded-3'
+                                )}"></th:block>
+                            </th:block>
+                            <button th:if="${tipoMensaje == 'danger'}"
+                                    type="submit"
+                                    disabled
+                                    class="btn btn-secondary touch-target fw-semibold px-4 rounded-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2">
+                                <span>Subir Archivo</span>
+                                <i class="bi bi-upload fs-6"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- TABLA DE HISTORIAL DE IMPORTACIONES -->
+                    <div class="mt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h2 class="h6 fw-bold text-muted text-uppercase tracking-wider mb-0">
+                                <i class="bi bi-clock-history me-1"></i> Historial de Importaciones
+                            </h2>
+                        </div>
+
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 text-center">
+                                    <thead class="table-light text-center">
+                                    <tr>
+                                        <th scope="col" class="text-center">Archivo CSV</th>
+                                        <th scope="col" class="text-center">Fecha Subida</th>
+                                        <th scope="col" class="text-center">Fecha Procesamiento</th>
+                                        <th scope="col" class="text-center">Estado</th>
+                                        <th scope="col" class="text-center">Acciones</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+
+                                    <!-- SI NO HAY IMPORTACIONES (SERVICIO ACTIVO SIN DATOS) -->
+                                    <tr th:if="${#lists.isEmpty(importaciones) and tipoMensaje != 'danger'}">
+                                        <td colspan="5" class="text-center text-muted py-4">
+                                            <i class="bi bi-inbox display-6 d-block mb-2 opacity-50"></i>
+                                            No hay registros de importaciones recientes.
+                                        </td>
+                                    </tr>
+
+                                    <!-- SI EL SERVICIO ESTÁ CAÍDO -->
+                                    <tr th:if="${#lists.isEmpty(importaciones) and tipoMensaje == 'danger'}">
+                                        <td colspan="5" class="text-center text-muted py-4">
+                                            <i class="bi bi-cloud-slash display-6 d-block mb-2 opacity-50"></i>
+                                            No se pudo cargar el historial de importaciones.
+                                        </td>
+                                    </tr>
+
+                                    <!-- REGISTROS DE IMPORTACIÓN -->
+                                    <tr th:each="imp : ${importaciones}">
+                                        <td class="fw-semibold text-dark text-center">
+                                            <i class="bi bi-file-type-csv text-danger me-2 fs-5"></i>
+                                            <span th:text="${imp.nombreArchivo}">donantes.csv</span>
+                                        </td>
+
+                                        <td class="text-center text-muted small" th:text="${imp.fechaCreacion != null ? #temporals.format(imp.fechaCreacion, 'dd/MM/yyyy HH:mm') : '-'}">
+                                            30/08/2026 12:00
+                                        </td>
+
+                                        <td class="text-center text-muted small">
+                                            <span th:if="${imp.fechaProcesamiento != null}" th:text="${#temporals.format(imp.fechaProcesamiento, 'dd/MM/yyyy HH:mm')}">30/08/2026 12:05</span>
+                                            <span th:unless="${imp.fechaProcesamiento != null}" class="fst-italic text-secondary">Pendiente</span>
+                                        </td>
+
+                                        <!-- ESTADO -->
+                                        <td class="text-center">
+                                            <th:block th:if="${imp.procesada}">
+                                                <th:block th:replace="~{common/fragments/status-badge :: statusBadge(
+                                                    text='Completado',
+                                                    variant='success',
+                                                    icon='bi-check-circle-fill',
+                                                    showSpinner=false
+                                                )}"></th:block>
+                                            </th:block>
+
+                                            <th:block th:unless="${imp.procesada}">
+                                                <th:block th:replace="~{common/fragments/status-badge :: statusBadge(
+                                                    text='Pendiente',
+                                                    variant='warning',
+                                                    icon='bi-clock-fill',
+                                                    showSpinner=false
+                                                )}"></th:block>
+                                            </th:block>
+                                        </td>
+
+                                        <!-- ACCIONES -->
+                                        <td class="text-center">
+                                            <span th:if="${imp.procesada}" class="text-muted small fw-semibold">
+                                                <i class="bi bi-check2-all text-success me-1"></i>Finalizado
+                                            </span>
+                                            <span th:unless="${imp.procesada}" class="text-muted small fst-italic">
+                                                <span class="spinner-grow spinner-grow-sm text-warning me-1" role="status"></span>En cola...
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- PAGINACIÓN -->
+                            <div th:replace="~{common/fragments/pagination :: pagination(
+                                baseUrl='/dashboard-admin/importaciones',
+                                currentPage=${paginaActual},
+                                totalPages=${totalPaginas},
+                                ariaLabel='Paginación de historial',
+                                marginTopClass='p-3 border-top'
+                            )}"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE JS IMPORTADO DESDE STATIC/JS/ -->
+    <script th:src="@{/common/js/importaciones.js}"></script>
+
+</main>
+</body>
+</html>

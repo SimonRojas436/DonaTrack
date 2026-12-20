@@ -1,0 +1,76 @@
+<footer th:fragment="footer" class="bg-white border-top py-5 mt-auto">
+    <div class="container">
+
+        <!-- SECCIÓN SUPERIOR (2 columnas: bloque centrado en cada columna y alineado a la izquierda) -->
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-lg-6">
+                <div class="mx-auto text-start" style="max-width: 420px;">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-dark rounded-circle p-1 d-inline-flex align-items-center justify-content-center logo-icon">
+                            <i class="bi bi-box-seam-fill text-white fs-6"></i>
+                        </span>
+                        <span class="fs-4 fw-bold text-dark">DonaTrack</span>
+                    </div>
+                    <p class="text-secondary mt-3 mb-0">
+                        Plataforma de gestión y trazabilidad de donaciones impulsada por <strong>UTN Solidaria</strong>. Conectando la generosidad de la comunidad universitaria con las entidades que más lo necesitan.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6 d-flex align-items-center">
+                <div class="mx-auto text-start" style="max-width: 420px;">
+                    <h6 class="fw-semibold text-dark mb-2">Novedades y Colectas Urgentísimas</h6>
+                    <p class="text-secondary small mb-3">
+                        Suscribite para recibir avisos cuando se publiquen necesidades materiales extraordinarias o emergencias en comedores y escuelas.
+                    </p>
+                    <p class="text-secondary small mb-0" style="font-size: 0.75rem;">
+                        Respetamos la Ley de Protección de Datos Personales (Ley 25.326). Podés cancelar tu suscripción en cualquier momento.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILA CENTRADA DE LOGOS / REDES -->
+        <div class="row py-4 border-top">
+            <div class="col text-center">
+                <h6 class="text-uppercase fw-bold text-secondary small mb-3">Comunidad</h6>
+                <div class="d-flex gap-4 justify-content-center">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="text-secondary hover-primary" aria-label="Instagram">
+                        <i class="bi bi-instagram fs-4"></i>
+                    </a>
+                    <a href="https://github.com/dds-utn/2026-tpa-ma-ma-grupo-05-1" target="_blank" rel="noopener noreferrer" class="text-secondary hover-primary" aria-label="GitHub">
+                        <i class="bi bi-github fs-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVEGACIÓN SECUNDARIA -->
+        <div class="row py-4 border-top border-bottom">
+            <div class="col text-center">
+                <h6 class="text-uppercase fw-bold text-secondary small mb-3">Información Útil</h6>
+                <div class="d-flex gap-4 justify-content-center flex-wrap">
+                    <a href="#" th:href="@{/ranking}" class="text-secondary text-decoration-none">Ranking de Donantes</a>
+                    <a href="#" th:href="@{/entidades-beneficiarias}" class="text-secondary text-decoration-none">Entidades Beneficiarias</a>
+                    <a href="#" th:href="@{/legal}" class="text-secondary text-decoration-none">Política de Privacidad</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA INFERIOR -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-4 text-secondary small text-center text-md-start">
+            <div class="d-flex flex-column flex-md-row gap-3 mb-3 mb-md-0">
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-envelope"></i>
+                    <span>utnsolidaria@frba.utn.edu.ar</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>Medrano 951, CABA (Sede Medrano)</span>
+                </div>
+            </div>
+            <p class="mb-0">&copy; 2026 DonaTrack - UTN Facultad Regional Buenos Aires.</p>
+        </div>
+
+    </div>
+</footer>

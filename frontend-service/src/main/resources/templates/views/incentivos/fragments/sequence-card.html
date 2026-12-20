@@ -1,0 +1,95 @@
+<div th:fragment="sequenceCard(mision, misionProgreso, tipo)" class="col-12 col-lg-4">
+
+    <!-- 1. TARJETA ACTUAL (SI HAY PROGRESO) -->
+    <div th:if="${tipo == 'ACTUAL' && misionProgreso != null}"
+         th:with="porcentaje=${misionProgreso.objetivo > 0 ? (misionProgreso.cantidadActual * 100) / misionProgreso.objetivo : 0}"
+         class="border border-2 border-primary rounded-4 p-4 bg-white shadow h-100 position-relative d-flex flex-column justify-content-between">
+        <span class="position-absolute top-0 start-50 translate-middle badge rounded-pill bg-primary px-3 py-1 shadow-sm">
+            ¡EN PROGRESO!
+        </span>
+        <div>
+            <div class="d-flex justify-content-between align-items-center mb-2 mt-1">
+                <span class="badge bg-primary-subtle text-primary fw-bold rounded-pill">Misión Actual</span>
+                <i class="bi bi-play-circle-fill text-primary fs-5"></i>
+            </div>
+            <h3 class="h5 fw-bold text-dark mb-2" th:text="${misionProgreso.mision?.nombre}">Nombre Misión</h3>
+            <p class="text-muted small mb-3" th:text="${misionProgreso.mision?.descripcion}">Descripción</p>
+
+            <!-- Barra de Progreso -->
+            <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small font-monospace fw-bold text-dark"
+                          th:text="|${misionProgreso.cantidadActual} / ${misionProgreso.objetivo}|">2/3</span>
+                    <span class="small text-primary fw-bold"
+                          th:text="|${porcentaje}%|">66%</span>
+                </div>
+                <div class="progress rounded-pill" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+                         role="progressbar"
+                         th:style="|width: ${porcentaje}%|"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center"
+             th:if="${misionProgreso.mision?.insignia != null}">
+            <span class="small text-muted">Recompensa:</span>
+            <span class="badge bg-warning-subtle text-warning-emphasis fw-bold">
+                <i class="bi bi-trophy-fill me-1"></i><span th:text="${misionProgreso.mision.insignia.nombre}">Insignia</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- 1B. TARJETA ACTUAL (SI NO HAY PROGRESO ASIGNADO) -->
+    <div th:if="${tipo == 'ACTUAL' && misionProgreso == null}"
+         class="border border-dashed rounded-4 p-4 bg-white h-100 d-flex flex-column justify-content-center align-items-center text-center text-muted opacity-75">
+        <i class="bi bi-check2-circle display-5 text-primary mb-2"></i>
+        <h3 class="h6 fw-bold text-dark mb-1">Sin misión activa</h3>
+        <p class="small mb-0">¡Felicidades! Completaste las misiones o no tenés una asignada en este momento.</p>
+    </div>
+
+    <!-- 2. TARJETA ANTERIOR (COMPLETADA) -->
+    <div th:if="${tipo == 'ANTERIOR'}"
+         class="border rounded-4 p-3 bg-light h-100 opacity-75 d-flex flex-column justify-content-between">
+        <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-success text-white rounded-pill small">
+                    <i class="bi bi-check-circle-fill me-1"></i>Completada
+                </span>
+                <small class="text-muted">Anterior</small>
+            </div>
+            <h3 class="h6 fw-bold text-dark mb-1"
+                th:text="${mision != null ? mision.nombre : 'Sin misión previa'}">Misión Anterior</h3>
+            <p class="text-muted small mb-0"
+               th:text="${mision != null ? mision.descripcion : 'Esta es tu primera misión de la secuencia.'}"></p>
+        </div>
+        <div class="mt-3 pt-2 border-top text-end" th:if="${mision?.insignia != null}">
+            <small class="text-success fw-semibold">
+                <i class="bi bi-award-fill me-1"></i><span th:text="${mision.insignia.nombre}">Insignia ganada</span>
+            </small>
+        </div>
+    </div>
+
+    <!-- 3. TARJETA SIGUIENTE (BLOQUEADA) -->
+    <div th:if="${tipo == 'SIGUIENTE'}"
+         class="border rounded-4 p-3 bg-light h-100 opacity-75 d-flex flex-column justify-content-between">
+        <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-secondary text-white rounded-pill small">
+                    <i class="bi bi-lock-fill me-1"></i>Bloqueada
+                </span>
+                <small class="text-muted">Siguiente</small>
+            </div>
+            <h3 class="h6 fw-bold text-dark mb-1"
+                th:text="${mision != null ? mision.nombre : 'Próximamente...'}">Misión Siguiente</h3>
+            <p class="text-muted small mb-0"
+               th:text="${mision != null ? mision.descripcion : '¡Completa la misión actual para desbloquear la siguiente!'}"></p>
+        </div>
+        <div class="mt-3 pt-2 border-top text-end" th:if="${mision?.insignia != null}">
+            <small class="text-secondary">
+                <i class="bi bi-award me-1"></i><span th:text="${mision.insignia.nombre}">Insignia futura</span>
+            </small>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<form th:fragment="tableFilters" id="filterForm" th:action="@{/home}" method="GET" class="row g-3 mb-4">
+
+    <!-- ESTADOS DE DONACIÓN -->
+    <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold text-dark small mb-1">Filtrar por Estado</label>
+        <select name="estado" class="form-select form-control-donatrack filter-trigger">
+            <option value="">Todos los estados</option>
+            <option th:each="est : ${listaEstados}"
+                    th:value="${est.codigo}"
+                    th:text="${est.descripcion}"
+                    th:selected="${param.estado != null and param.estado[0] == est.codigo}">
+            </option>
+        </select>
+    </div>
+
+    <!-- CATEGORÍAS -->
+    <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold text-dark small mb-1">Filtrar por Categoría</label>
+        <select name="categoriaId" class="form-select form-control-donatrack filter-trigger">
+            <option value="">Todas las categorías</option>
+            <option th:each="cat : ${listaCategorias}"
+                    th:value="${cat.id}"
+                    th:text="${cat.nombre}"
+                    th:selected="${param.categoriaId != null and param.categoriaId[0] == cat.id}">
+            </option>
+        </select>
+    </div>
+
+    <!-- SUBCATEGORÍAS -->
+    <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold text-dark small mb-1">Filtrar por Subcategoría</label>
+        <select name="subcategoriaId" class="form-select form-control-donatrack filter-trigger">
+            <option value="">Todas las subcategorías</option>
+            <option th:each="sub : ${listaSubcategorias}"
+                    th:value="${sub.id}"
+                    th:text="${sub.nombre}"
+                    th:selected="${param.subcategoriaId != null and param.subcategoriaId[0] == sub.id}">
+            </option>
+        </select>
+    </div>
+
+    <!-- SCRIPT CORREGIDO CON DELEGACIÓN DE EVENTOS -->
+    <script>
+        // Escuchamos los cambios en todo el documento para no perder el evento al reemplazar el HTML con AJAX
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.classList.contains('filter-trigger')) {
+                const form = document.getElementById('filterForm');
+                if (!form) return;
+
+                const formData = new URLSearchParams(new FormData(form));
+                const contenedorActual = document.querySelector('#tablaDonacionesResultados');
+
+                if (contenedorActual) {
+                    contenedorActual.innerHTML = buildSkeletonHtml();
+                }
+
+                fetch(form.action + '?' + formData.toString(), {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.text())
+                    .then(html => {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+
+                        const nuevoContenedor = doc.querySelector('#tablaDonacionesResultados');
+
+                        if (nuevoContenedor && contenedorActual) {
+                            contenedorActual.innerHTML = nuevoContenedor.innerHTML;
+                        }
+                    })
+                    .catch(error => console.error('Error al filtrar:', error));
+            }
+        });
+
+        function buildSkeletonHtml() {
+            const rows = 5;
+            let html = `
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                    <div class="table-responsive mb-0">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light text-secondary small text-uppercase">
+                                <tr>
+                                    <th scope="col" class="py-3 px-3">Categoría / Subcategoría</th>
+                                    <th scope="col" class="py-3 px-3 text-center">Estado</th>
+                                    <th scope="col" class="py-3 px-4 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+
+            for (let i = 0; i < rows; i++) {
+                html += `
+                    <tr>
+                        <td class="py-3 px-3">
+                            <div class="skeleton-loader mb-2" style="height: 14px; width: 60%;"></div>
+                            <div class="skeleton-loader" style="height: 12px; width: 40%;"></div>
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <div class="skeleton-loader mx-auto" style="height: 24px; width: 90px; border-radius: 999px;"></div>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <div class="skeleton-loader mx-auto" style="height: 30px; width: 110px; border-radius: 999px;"></div>
+                        </td>
+                    </tr>`;
+            }
+
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+
+            return html;
+        }
+    </script>
+</form>
+</body>
+</html>

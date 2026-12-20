@@ -1,0 +1,33 @@
+package ar.edu.utn.frba.ddsi.logistica.utils;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import java.nio.charset.StandardCharsets;
+import java.security.Key;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class JwtClaimsReader {
+  public static final String CLAIM_ROL = "rol";
+  public static final String CLAIM_TYPE = "type";
+  public static final String TYPE_REFRESH = "refresh";
+  private final Key key;
+
+  public JwtClaimsReader(
+      @Value("${jwt.secret}") String secret
+  ) {
+    this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+  }
+
+  /*<---------------------------------------------------------------------------------------------------------------->*/
+
+  public Claims obtenerClaims(String token) {
+    return Jwts.parserBuilder()
+        .setSigningKey(key)
+        .build()
+        .parseClaimsJws(token)
+        .getBody();
+  }
+}

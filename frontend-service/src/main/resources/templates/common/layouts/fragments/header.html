@@ -1,0 +1,111 @@
+<header th:fragment="header" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom border-light-subtle py-2" style="min-height: 56px;">
+        <div class="container-fluid px-lg-5">
+
+            <!-- 1. LOGO (Izquierda) -->
+            <div th:replace="~{common/fragments/brand-logo :: brandLogo('me-2 me-lg-4')}"></div>
+
+            <!-- 2. ACCIONES DE USUARIO (Visibles siempre alineadas en la barra superior) -->
+            <div class="d-flex align-items-center gap-2 gap-sm-3 ms-auto me-2 me-lg-0 order-lg-2">
+
+                <!-- SI NO ESTÁ AUTENTICADO -->
+                <div sec:authorize="!isAuthenticated()" class="d-flex align-items-center gap-2 gap-sm-3">
+                    <a class="nav-link text-nowrap small fw-semibold" th:href="@{/login}">
+                        Iniciar sesión
+                    </a>
+                    <div th:replace="~{common/fragments/button :: button(
+                        text='Registrarse',
+                        href=@{/signin},
+                        icon='bi-arrow-right',
+                        type=null,
+                        customClass='btn-dark rounded-pill px-3 px-sm-4 btn-sm'
+                    )}"></div>
+                </div>
+
+                <!-- SI ESTÁ AUTENTICADO -->
+                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2 gap-sm-3">
+
+                    <!-- Campanita de Notificaciones -->
+                    <div th:replace="~{common/fragments/notification-bell :: notificationBell}"></div>
+
+                    <!-- Menú Desplegable de Usuario -->
+                    <div class="dropdown">
+                        <button class="btn btn-light border dropdown-toggle d-flex align-items-center gap-1 gap-sm-2 rounded-pill px-2 px-sm-3 py-1.5 py-sm-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle text-primary fs-6"></i>
+
+                            <!-- Oculta el texto en móviles extra pequeños para no desbordar la barra -->
+                            <span class="fw-semibold small d-none d-sm-inline"
+                                  th:with="userEmail=${session.email != null ? session.email : #authentication.name}"
+                                  th:text="${#strings.contains(userEmail, '@') ? #strings.substringBefore(userEmail, '@') : userEmail}">Usuario</span>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3 mt-2">
+                            <li>
+                                <h6 class="dropdown-header small text-muted">Cuenta</h6>
+                            </li>
+
+                            <!-- Opciones exclusivas de ADMIN -->
+                            <li sec:authorize="hasRole('ADMINISTRADOR')">
+                                <a class="dropdown-item py-2" th:href="@{/dashboard-admin}">
+                                    <i class="bi bi-shield-check me-2 text-primary"></i>Dashboard
+                                </a>
+                            </li>
+
+                            <!-- Opciones exclusivas de DONANTE y BENEFICIARIO -->
+                            <li sec:authorize="hasRole('DONANTE') or hasRole('BENEFICIARIO')">
+                                <a class="dropdown-item py-2" th:href="@{/home}">
+                                    <i class="bi bi-house me-2 text-primary"></i>Home
+                                </a>
+                            </li>
+
+                            <li sec:authorize="hasRole('DONANTE')">
+                                <a class="dropdown-item py-2" th:href="@{/mi-cuenta}">
+                                    <i class="bi bi-person me-2 text-primary"></i>Mi Cuenta
+                                </a>
+                            </li>
+
+                            <li sec:authorize="hasRole('DONANTE')">
+                                <a class="dropdown-item py-2" th:href="@{/incentivos}">
+                                    <i class="bi bi-star me-2 text-warning"></i>Incentivos
+                                </a>
+                            </li>
+                            <li sec:authorize="hasRole('DONANTE')">
+                                <a class="dropdown-item py-2" th:href="@{/entidades-beneficiarias}">
+                                    <i class="bi bi-building me-2 text-primary"></i>Entidades Beneficiarias
+                                </a>
+                            </li>
+
+                            <!-- Opciones exclusivas de BENEFICIARIO -->
+                            <li sec:authorize="hasRole('BENEFICIARIO')">
+                                <a class="dropdown-item py-2" th:href="@{/mis-necesidades}">
+                                    <i class="bi bi-list-check me-2 text-success"></i>Mis Necesidades
+                                </a>
+                            </li>
+                            <li sec:authorize="hasRole('BENEFICIARIO')">
+                                <a class="dropdown-item py-2" th:href="@{/registrar-necesidad}">
+                                    <i class="bi bi-plus-circle me-2 text-success"></i>Registrar Necesidad
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item py-2" th:href="@{/cambiar-contrasena}">
+                                    <i class="bi bi-key me-2 text-primary"></i>Modificar Contraseña
+                                </a>
+                            </li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" class="px-3 py-1">
+                                    <button type="submit" class="dropdown-item text-danger p-0 border-0 bg-transparent fw-semibold">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </nav>
+</header>

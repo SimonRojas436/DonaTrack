@@ -1,0 +1,29 @@
+<div th:fragment="historicalRankingCard(ranking)" class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <span class="badge bg-secondary-subtle text-dark fw-bold px-3 py-2 rounded-pill small">
+            <i class="bi bi-calendar-event me-1 text-secondary"></i>
+            <span th:text="${ranking.periodo}">Septiembre 2026</span>
+        </span>
+
+        <a th:href="@{/dashboard-admin/rankings(periodo=${ranking.periodo})}"
+           class="btn btn-sm btn-outline-dark rounded-3 touch-target fw-semibold">
+            Ver Ranking Completo <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-2">
+        <div class="col-12 col-md-4"
+             th:each="pos, iter : ${ranking.posiciones}"
+             th:if="${iter.index < 3}">
+            <div class="p-2 rounded-3 d-flex align-items-center justify-content-between border"
+                 th:classappend="${pos.posicion == 1 ? 'bg-warning-subtle border-warning' : (pos.posicion == 2 ? 'bg-primary-subtle border-primary' : 'bg-danger-subtle border-danger')}">
+                <div class="d-flex align-items-center gap-2 text-truncate me-2">
+                    <i class="bi fs-5"
+                       th:classappend="${pos.posicion == 1 ? 'bi-trophy-fill text-warning' : (pos.posicion == 2 ? 'bg-primary-subtle text-primary' : 'bi-award-fill text-danger')}"></i>
+                    <span class="fw-semibold text-dark small text-truncate" th:text="${pos.nombreDonante}">Nombre</span>
+                </div>
+                <span class="badge bg-white text-dark border small fw-bold" th:text="|${pos.cantidadMisiones} mis.|">0 mis.</span>
+            </div>
+        </div>
+    </div>
+</div>

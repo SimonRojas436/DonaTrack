@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="actionCard(title, description, icon, href, variant)">
+
+    <div class="col">
+        <a th:href="@{${href}}"
+           class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none h-100 action-card"
+           th:classappend="|action-card-${variant ?: 'blue'}|">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="rounded-3 p-3 flex-shrink-0 action-card-icon">
+                    <i class="bi fs-3"
+                       th:classappend="${icon}">
+                    </i>
+                </div>
+
+                <div>
+                    <h2 class="h6 fw-bold mb-1"
+                        th:text="${title}">
+                        Título de Acción
+                    </h2>
+
+                    <p class="small mb-0"
+                       th:text="${description}">
+                        Descripción breve de la funcionalidad
+                    </p>
+                </div>
+
+            </div>
+
+        </a>
+    </div>
+
+</th:block>
+
+</body>
+</html>

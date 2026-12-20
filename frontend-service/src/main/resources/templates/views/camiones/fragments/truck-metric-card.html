@@ -1,0 +1,8 @@
+<th:block th:fragment="truckMetricCard(label, value, textClass)">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <span class="small text-muted fw-semibold d-block" th:text="${label}">Etiqueta</span>
+        <strong class="display-6 fw-bold"
+                th:classappend="${textClass ?: 'text-dark'}"
+                th:text="${value}">0</strong>
+    </div>
+</th:block>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<form th:fragment="formDonanteJuridico" th:action="@{/signin/juridico}" method="post" id="formDonanteJuridico" class="d-none" novalidate>
+
+  <!-- 1. Razón Social -->
+  <div th:replace="~{common/fragments/form-field :: formField(
+        label='Razón Social*', name='razonSocial', type='text', value=null,
+        placeholder='Empresa S.A.', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+
+  <!-- 2. Tipo Doc, Número de Documento y Tipo Jurídico en 3 columnas alineadas -->
+  <div class="row g-2 mb-3">
+    <!-- TIPO DE DOCUMENTO -->
+    <div class="col-12 col-md-4">
+      <label for="tipoDocumentoJuridico" class="form-label fw-semibold text-dark small mb-1">Tipo Doc.*</label>
+      <input type="text" id="tipoDocumentoJuridicoDisplay" class="form-control form-control-donatrack bg-light text-muted" value="CUIT" readonly>
+      <input type="hidden" id="tipoDocumentoJuridico" name="tipoDocumento" value="CUIT">
+    </div>
+
+    <!-- NÚMERO DE DOCUMENTO -->
+    <div class="col-12 col-md-4">
+      <div th:replace="~{common/fragments/form-field :: formField(
+            label='Documento*', name='documento', type='text', value=null,
+            placeholder='30-12345678-9', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+        )}"></div>
+    </div>
+
+    <!-- TIPO JURÍDICO -->
+    <div class="col-12 col-md-4">
+      <label for="tipoJuridico" class="form-label fw-semibold text-dark small mb-1">Tipo Jurídico*</label>
+      <select id="tipoJuridico" name="tipoJuridico" class="form-select form-control-donatrack" required>
+        <option value="" disabled selected>Seleccioná opción</option>
+        <option th:each="tj : ${tiposJuridicos}"
+                th:value="${tj.codigo}"
+                th:text="${tj.descripcion}">EMPRESA</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 3. Rubro y Dirección Legal -->
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-sm-5">
+      <div th:replace="~{common/fragments/form-field :: formField(
+            label='Rubro*', name='rubro', type='text', value=null,
+            placeholder='Ej: Logística, Alimentos', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+        )}"></div>
+    </div>
+    <div class="col-12 col-sm-7">
+      <div th:replace="~{common/fragments/form-field :: formField(
+            label='Dirección Legal*', name='direccion', type='text', value=null,
+            placeholder='Calle 123, CABA', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+        )}"></div>
+    </div>
+  </div>
+
+  <!-- 4. Contacto (Email, Teléfono y Medio Preferido) -->
+  <div class="row g-2 mb-4">
+    <div class="col-12 col-md-4">
+      <div th:replace="~{common/fragments/form-field :: formField(
+                label='Email Corporativo*', name='email', type='email', value=null,
+                placeholder='contacto@empresa.com', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+            )}"></div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div th:replace="~{common/fragments/form-field :: formField(
+                label='Teléfono', name='telefono', type='tel', value=null,
+                placeholder='+54 11 4444-4444', required=false, helpText=null, errorMessage=null, step=null, min=null, max=null
+            )}"></div>
+    </div>
+    <div class="col-12 col-md-4">
+      <label for="medioContactoJuridico" class="form-label fw-semibold text-dark small mb-1">Medio Preferido*</label>
+      <select id="medioContactoJuridico" name="medioContactoPredeterminado" class="form-select form-control-donatrack" required>
+        <option value="" disabled selected>Seleccioná medio</option>
+        <option th:each="mc : ${mediosContacto}"
+                th:value="${mc.codigo}"
+                th:text="${mc.descripcion}">EMAIL</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 5. Correos de Representantes -->
+  <div th:replace="~{common/fragments/form-field :: formField(
+        label='Correos de Representantes*', name='correosRepresentantes', type='text', value=null,
+        placeholder='correo1@empresa.com, correo2@empresa.com', required=true,
+        helpText='Separar múltiples correos con comas', errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+
+  <div th:replace="~{common/fragments/form-field :: formField(
+        label='Contraseña*', name='password', type='password', value=null,
+        placeholder='Mínimo 8 caracteres', required=true, helpText=null, errorMessage=null, step=null, min=null, max=null
+    )}"></div>
+  <div id="password-error-juridico" class="small text-danger mt-1 d-none">
+    La contraseña debe tener al menos 8 caracteres.
+  </div>
+
+  <!-- Botón -->
+  <div th:replace="~{common/fragments/button :: button(
+        text='Registrar Organización', href=null, icon='bi-building-check', type='submit', customClass='w-100 touch-target'
+    )}"></div>
+</form>
+</html>

@@ -1,0 +1,24 @@
+<th:block th:fragment="button(text, href, icon, type, customClass)">
+
+  <!-- Renderiza como <a> si viene 'href' -->
+  <a th:if="${href != null}"
+     th:href="${href}"
+     class="btn btn-donatrack text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+     th:classappend="${customClass ?: ''}">
+    <span th:text="${text}">Acción</span>
+    <i th:if="${icon != null}" th:class="${'bi ' + icon + ' fs-6'}"></i>
+  </a>
+
+  <!-- Renderiza como <button> si NO viene 'href' -->
+  <button th:if="${href == null}"
+          th:type="${type ?: 'button'}"
+          class="btn btn-donatrack text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+          th:classappend="${customClass ?: ''}"
+          th:data-bs-toggle="${dataBsToggle}"
+          th:data-bs-target="${dataBsTarget}"
+          th:data-bs-dismiss="${dataBsDismiss}">
+    <span th:text="${text}">Acción</span>
+    <i th:if="${icon != null}" th:class="${'bi ' + icon + ' fs-6'}"></i>
+  </button>
+
+</th:block>

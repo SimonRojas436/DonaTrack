@@ -1,0 +1,47 @@
+<!-- views/rankings/fragments/ranking-podium.html -->
+<div th:fragment="rankingPodium(positions)"
+     class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4"
+     th:if="${positions != null and !positions.isEmpty()}">
+    <div class="row align-items-end justify-content-center g-3 text-center pt-3">
+
+        <!-- 2DO PUESTO -->
+        <th:block th:if="${positions.size() >= 2}">
+            <th:block th:replace="~{views/rankings/fragments/podium-column :: podiumColumn(
+                posicion=2,
+                nombre=${positions[1].nombreDonante},
+                misiones=${positions[1].cantidadMisiones},
+                orderClass='order-1',
+                variant='primary',
+                height='120px',
+                icon='bi-award-fill text-primary fs-2'
+            )}"></th:block>
+        </th:block>
+
+        <!-- 1ER PUESTO -->
+        <th:block th:if="${positions.size() >= 1}">
+            <th:block th:replace="~{views/rankings/fragments/podium-column :: podiumColumn(
+                posicion=1,
+                nombre=${positions[0].nombreDonante},
+                misiones=${positions[0].cantidadMisiones},
+                orderClass='order-2',
+                variant='warning',
+                height='160px',
+                icon='bi-trophy-fill fs-1 text-dark'
+            )}"></th:block>
+        </th:block>
+
+        <!-- 3ER PUESTO -->
+        <th:block th:if="${positions.size() >= 3}">
+            <th:block th:replace="~{views/rankings/fragments/podium-column :: podiumColumn(
+                posicion=3,
+                nombre=${positions[2].nombreDonante},
+                misiones=${positions[2].cantidadMisiones},
+                orderClass='order-3',
+                variant='danger',
+                height='90px',
+                icon='bi-award text-danger fs-3'
+            )}"></th:block>
+        </th:block>
+
+    </div>
+</div>

@@ -1,0 +1,43 @@
+# ===================================================================
+# PERSISTENCIA DE DATOS (MySQL / JPA)
+# ===================================================================
+
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:mysql}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:notificaciones_database}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+# ===================================================================
+# BROKER Y MENSAJERÍA ASINCRÓNICA (RabbitMQ)
+# ===================================================================
+
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:rabbitmq}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME}
+    password: ${SPRING_RABBITMQ_PASSWORD}
+
+# ===================================================================
+# SERVICE REGISTRY (Eureka deshabilitado en despliegue Docker)
+# ===================================================================
+
+eureka:
+  client:
+    enabled: false
+
+# ===================================================================
+# TRAZABILIDAD (Zipkin en red Docker)
+# ===================================================================
+
+management:
+  tracing:
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN_URL:http://zipkin:9411/api/v2/spans}

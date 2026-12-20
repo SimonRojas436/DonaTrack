@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+
+<head>
+    <title>Panel Administrador - DonaTrack</title>
+</head>
+
+<body>
+
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+
+                <!-- CABECERA UNIFICADA -->
+                <div th:replace="~{common/fragments/home-header :: homeHeader}"></div>
+
+                <!-- ALERTA DE NOTIFICACIÓN -->
+                <div th:if="${mensaje != null}"
+                     class="alert alert-dismissible fade show rounded-4 mb-4 shadow-sm"
+                     th:classappend="|alert-${tipoMensaje}|"
+                     role="alert">
+
+                    <i class="bi bi-info-circle-fill me-2"></i>
+
+                    <span th:text="${mensaje}">
+                        Mensaje del sistema
+                    </span>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+                </div>
+
+                <!-- GRILLA DE MÓDULOS ADMIN -->
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+                    <!-- 1. Registrar Donación -->
+                    <div th:replace="~{common/fragments/action-card :: actionCard(
+                        title='Registrar Donación',
+                        description='Alta presencial de bienes en depósito',
+                        icon='bi-box-seam-fill',
+                        href='/dashboard-admin/registrar-donacion',
+                        variant='yellow'
+                    )}">
+                    </div>
+
+                    <!-- 2. Carga Masiva CSV -->
+                    <div th:replace="~{common/fragments/action-card :: actionCard(
+                        title='Carga Masiva',
+                        description='Importar lotes de datos en CSV',
+                        icon='bi-cloud-arrow-up-fill',
+                        href='/dashboard-admin/importaciones',
+                        variant='orange'
+                    )}">
+                    </div>
+
+                    <!-- 3. Flota de Camiones -->
+                    <div th:replace="~{common/fragments/action-card :: actionCard(
+                        title='Flota de Camiones',
+                        description='Monitorear y dar de alta unidades',
+                        icon='bi-truck',
+                        href='/dashboard-admin/camiones',
+                        variant='red'
+                    )}">
+                    </div>
+
+                    <!-- 4. Ranking de Donantes -->
+                    <div th:replace="~{common/fragments/action-card :: actionCard(
+                        title='Ranking de Donantes',
+                        description='Consultar estadísticas mensuales',
+                        icon='bi-trophy-fill',
+                        href='/dashboard-admin/rankings',
+                        variant='pink'
+                    )}">
+                    </div>
+
+                    <!-- 5. Administrar Donciones -->
+                    <div th:replace="~{common/fragments/action-card :: actionCard(
+                        title='Administrar Donciones',
+                        description='Administrar estado de las donaciones en depósito',
+                        icon='bi-clock-history',
+                        href='/dashboard-admin/administrar-donaciones',
+                        variant='purple'
+                    )}">
+                    </div>
+
+                    <!-- 6. Asignar Beneficiario -->
+                    <div th:replace="~{common/fragments/action-card :: actionCard(
+                        title='Asignar Beneficiario',
+                        description='Seleccionar beneficiario',
+                        icon='bi-person-check-fill',
+                        href='/dashboard-admin/asignaciones',
+                        variant='blue'
+                    )}">
+                    </div>
+
+                    <!-- 7. Gestión de Categorías -->
+                    <div th:replace="~{common/fragments/action-card :: actionCard(
+                        title='Gestión de Categorías',
+                        description='Administrar categorías y subcategorías',
+                        icon='bi-tags-fill',
+                        href='/dashboard-admin/categorias',
+                        variant='green'
+                    )}">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="wizardNav(prevStep, nextStep, isSubmit)"
+     class="d-flex pt-3 border-top"
+     th:classappend="${prevStep != null} ? 'justify-content-between' : 'justify-content-end'">
+
+    <!-- Botón Anterior -->
+    <button th:if="${prevStep != null}" type="button" class="btn btn-donatrack-outline px-4 fw-semibold rounded-3" th:onclick="|nextStep(${prevStep})|">
+        <i class="bi bi-arrow-left me-2"></i> Anterior
+    </button>
+
+    <!-- Botón Siguiente -->
+    <button th:if="${nextStep != null}" type="button" class="btn btn-primary px-4 fw-semibold rounded-3" th:onclick="|nextStep(${nextStep})|">
+        Siguiente <i class="bi bi-arrow-right ms-2"></i>
+    </button>
+
+    <!-- Botón Submit (Finalizar) -->
+    <button th:if="${isSubmit == true}" type="submit" id="btnPublicar" disabled
+            class="btn btn-secondary px-4 fw-semibold rounded-3">
+        <i class="bi bi-check-circle me-2"></i> Publicar Necesidad
+    </button>
+</div>
+</body>
+</html>

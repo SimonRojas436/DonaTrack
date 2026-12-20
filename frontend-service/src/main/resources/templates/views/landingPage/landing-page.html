@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>DonaTrack</title>
+</head>
+<body>
+<main id="main-content">
+
+    <!-- RECURSOS LEAFLET GLOBALES -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- 1. HERO PRINCIPAL -->
+    <section class="py-5 bg-white border-bottom" aria-labelledby="hero-title">
+        <div class="container px-lg-5 py-lg-3">
+            <div class="row align-items-center g-5">
+                <div class="col-12 col-lg-6 text-center text-lg-start">
+
+                    <h1 id="hero-title" class="display-5 fw-bold text-dark mb-3" style="letter-spacing: -0.02em;">
+                        Trazabilidad transparente para cada donación
+                    </h1>
+
+                    <p class="lead text-secondary mb-4 fs-6 lh-base">
+                        Monitoreamos el recorrido de la ayuda social desde su recepción en el depósito universitario hasta su entrega confirmada en comedores y escuelas.
+                    </p>
+
+                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start">
+                        <div th:replace="~{common/fragments/button :: button(
+                            text='Registrarse como Donante',
+                            href=@{/signin},
+                            icon='bi-arrow-right',
+                            type=null,
+                            customClass='touch-target px-4'
+                        )}"></div>
+
+                        <a href="#impacto-section" class="btn btn-donatrack-outline touch-target justify-content-center px-4">
+                            Ver Entregas Recientes
+                        </a>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top">
+                        <a th:href="@{/informacion-legal}" class="text-muted small text-decoration-none">
+                            <i class="bi bi-shield-check me-1"></i>Información Legal y Privacidad
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="border rounded-4 p-4 p-md-5 text-center d-flex flex-column align-items-center justify-content-center shadow-sm"
+                         style="min-height: 320px; background-color: #f8fafc;">
+                        <div class="rounded-circle bg-white shadow-sm d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 76px; height: 76px;">
+                            <i class="bi bi-shield-check fs-1 text-primary" aria-hidden="true"></i>
+                        </div>
+                        <h2 class="h5 fw-bold text-dark mb-2">Garantía de Transparencia</h2>
+                        <p class="text-secondary small mb-0" style="max-width: 360px;">
+                            Registros auditables en cada etapa logística y confirmación por fotografía al momento de la entrega en la entidad beneficiaria.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. MISIÓN Y VISIÓN -->
+    <section class="py-5" style="background-color: #f8fafc;" aria-labelledby="mision-vision-title">
+        <div class="container px-lg-5">
+            <h2 id="mision-vision-title" class="visually-hidden">Misión y Visión Institucional</h2>
+
+            <div class="row g-4 justify-content-center">
+                <th:block th:replace="~{views/landingPage/fragments/info-card :: infoCard(title='Misión', description='Facilitar la transparencia de las donaciones en la comunidad universitaria, permitiendo a donantes y organizaciones verificar con precisión el destino final de cada aporte.')}"></th:block>
+                <th:block th:replace="~{views/landingPage/fragments/info-card :: infoCard(title='Visión', description='Ser la plataforma modelo de trazabilidad y logística solidaria, promoviendo el compromiso social y la confianza plena mediante tecnología accesible y ética.')}"></th:block>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. MAPA INTERACTIVO -->
+    <section class="py-5 bg-dark text-white" aria-labelledby="mapa-section-title">
+        <th:block th:replace="~{views/landingPage/fragments/map-view :: mapView(
+            mapId='landing-map',
+            height='380px',
+            lat=-34.5985,
+            lng=-58.4201,
+            zoom=12,
+            entregasPorBeneficiario=${entregasPorBeneficiario},
+            donacionesRecientes=${donacionesRecientes},
+            nombresBeneficiarios=${nombresBeneficiarios}
+        )}"></th:block>
+    </section>
+
+    <!-- 4. IMPACTO RECIENTE DEL MES (TARJETAS ESTILO TICKET) -->
+    <section id="impacto-section" class="py-5 bg-white" aria-labelledby="ejemplos-title">
+        <div class="container px-lg-5">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+                    Últimas Entregas Auditadas
+                </span>
+                <h2 id="ejemplos-title" class="fw-bold text-dark mb-2">Impacto Reciente del Mes</h2>
+                <p class="text-secondary small mx-auto mb-0" style="max-width: 520px;">
+                    Insumos segmentados automáticamente por subcategorías para garantizar asignaciones precisas.
+                </p>
+            </div>
+
+            <!-- Grid de tarjetas -->
+            <div class="row justify-content-center g-4 mb-5" th:if="${!#lists.isEmpty(donacionesRecientes)}">
+                <div class="col-12 col-md-6 col-lg-4"
+                     th:each="donacion : ${donacionesRecientes}"
+                     th:with="bien=${!#lists.isEmpty(donacion.bienes) ? donacion.bienes[0] : null},
+                              cambio=${!#lists.isEmpty(donacion.cambiosEstado) ? donacion.cambiosEstado[donacion.cambiosEstado.size() - 1] : null}">
+
+                    <th:block th:replace="~{views/landingPage/fragments/impact-card :: impactCard(
+                        fecha=${cambio != null and cambio.fecha != null ? cambio.fecha : donacion.fechaAsignacion},
+                        categoria=${donacion.categoria},
+                        subcategoria=${donacion.subcategoria},
+                        titulo=${bien != null ? bien.nombre : donacion.subcategoria},
+                        marca=${bien != null and bien.perecedera ? bien.marca : null},
+                        cantidadTexto=${bien != null ? (bien.cantidad + ' ' + #strings.toLowerCase(bien.unidadMedida ?: 'unid.')) : '1 lote'},
+                        extraTexto=${donacion.bienes != null and donacion.bienes.size() > 1 ? '+' + (donacion.bienes.size() - 1) + ' más' : null},
+                        modalTarget=${'#modalDetalleDonacion-' + donacion.id}
+                    )}"></th:block>
+
+                </div>
+            </div>
+
+            <!-- Estado vacío (Servicio activo sin entregas recientes) -->
+            <div class="card border rounded-4 p-5 text-center mb-5 mx-auto"
+                 style="max-width: 520px; background-color: #f8fafc;"
+                 th:if="${#lists.isEmpty(donacionesRecientes) and (donacionesCaidas == null or !donacionesCaidas)}">
+                <p class="fw-semibold text-dark mb-1">Próximas entregas en camino</p>
+                <p class="text-secondary small mb-0">
+                    Pronto publicaremos aquí las últimas donaciones entregadas y confirmadas.
+                </p>
+            </div>
+
+            <!-- Estado servicio caído (Nubecita sutil) -->
+            <div class="card border rounded-4 p-5 text-center mb-5 mx-auto"
+                 style="max-width: 520px; background-color: #f8fafc;"
+                 th:if="${#lists.isEmpty(donacionesRecientes) and donacionesCaidas != null and donacionesCaidas}">
+                <i class="bi bi-cloud-slash fs-2 d-block mb-2 text-secondary opacity-50"></i>
+                <p class="fw-semibold text-dark mb-1">No pudimos cargar las entregas recientes</p>
+                <p class="text-secondary small mb-0">
+                    En este momento está función no se encuentra disponible inténtelo más tarde
+                </p>
+            </div>
+
+            <div class="text-center pt-2">
+                <a th:href="@{/signin}" class="btn btn-donatrack btn-lg touch-target justify-content-center px-4">
+                    <span>Quiero Sumarme a UTN Solidaria</span>
+                    <i class="bi bi-heart-fill ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODALES DE DETALLE DE DONACIONES (Fuera de las tarjetas transformadas) -->
+    <th:block th:if="${!#lists.isEmpty(donacionesRecientes)}">
+        <th:block th:each="donacion : ${donacionesRecientes}">
+            <th:block th:replace="~{views/landingPage/fragments/donacion-detalle-modal :: donacionDetalleModal(donacion=${donacion})}"></th:block>
+        </th:block>
+    </th:block>
+
+</main>
+</body>
+</html>

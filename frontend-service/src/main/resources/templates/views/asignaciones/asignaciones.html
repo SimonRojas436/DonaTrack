@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Asignación de Beneficiarios - DonaTrack</title>
+</head>
+<body>
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+
+                <!-- CABECERA REUTILIZABLE -->
+                <div th:replace="~{common/fragments/page-header :: pageHeader(
+                    badgeText='Administración',
+                    badgeIcon='bi-person-check',
+                    title='Asignación de Entidad Beneficiaria',
+                    description='Seleccionar la entidad beneficiaria final de donaciones basándose en las sugerencias automáticas de los algoritmos.',
+                    centered=false
+                )}"></div>
+
+                <!-- ALERTA GLOBAL -->
+                <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+                <!-- TABLA DE PROPUESTAS PENDIENTES -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold text-dark mb-0">Donaciones Pendientes de Asignación</h2>
+                        <span class="badge bg-info text-dark" th:text="|Total: ${totalElementos} pendientes|">0 pendientes</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-center mb-0">
+                            <thead class="table-light align-middle text-center">
+                            <tr>
+                                <th class="py-3 text-center">#</th>
+                                <th class="py-3 text-center">Estado</th>
+                                <th class="py-3 text-center">Sugerencias del Algoritmo</th>
+                                <th class="py-3 text-center">Acción</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <!-- CASO VACÍO (SERVICIO ACTIVO SIN PROPUESTAS) -->
+                            <tr th:if="${(propuestas == null or propuestas.empty) and !asignacionesCaidas}">
+                                <td colspan="4" class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox display-6 d-block mb-2 text-secondary opacity-50"></i>
+                                    <p class="mb-0 fw-semibold">No hay propuestas pendientes de asignación.</p>
+                                </td>
+                            </tr>
+
+                            <!-- CASO SERVICIO CAÍDO (NUBECITA) -->
+                            <tr th:if="${(propuestas == null or propuestas.empty) and asignacionesCaidas}">
+                                <td colspan="4" class="text-center text-muted py-5">
+                                    <i class="bi bi-cloud-slash display-6 d-block mb-2 text-secondary opacity-50"></i>
+                                    <p class="mb-0 fw-semibold">No se pudieron cargar las propuestas pendientes de asignación.</p>
+                                </td>
+                            </tr>
+
+                            <tr th:each="propuesta, iterStat : ${propuestas}">
+                                <td class="fw-semibold text-secondary text-center"
+                                    th:text="|#${paginaActual * 10 + iterStat.count}|">#1</td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2" th:text="${propuesta.estado}">PENDIENTE</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-success-subtle text-success">
+                                        <span th:text="${propuesta.necesidadesSugeridas != null ? propuesta.necesidadesSugeridas.size() : 0}">0</span> opciones sugeridas
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button"
+                                            class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1 rounded-3"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalAsignarBeneficiario"
+                                            th:data-propuesta-id="${propuesta.id}">
+                                        <i class="bi bi-person-plus"></i>Asignar
+                                    </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PAGINACIÓN REUTILIZABLE -->
+                    <div th:replace="~{common/fragments/pagination :: pagination(
+                        baseUrl='/dashboard-admin/asignaciones',
+                        currentPage=${paginaActual},
+                        totalPages=${totalPaginas},
+                        ariaLabel='Paginación de asignaciones',
+                        marginTopClass='mt-4'
+                    )}"></div>
+                </div>
+
+                <!-- BOTÓN VOLVER -->
+                <div class="text-center">
+                    <a th:href="@{/dashboard-admin}" class="btn btn-donatrack-outline touch-target justify-content-center">
+                        <i class="bi bi-arrow-left me-2"></i>Volver al Panel Admin
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- FRAGMENTO DEL MODAL -->
+    <div th:replace="~{views/asignaciones/fragments/asignar-modal :: asignarModal}"></div>
+
+    <!-- SCRIPT CON INLINING DE THYMELEAF -->
+    <script th:inline="javascript">
+        const propuestasList = /*[[${propuestas}]]*/ [];
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const modalAsignar = document.getElementById('modalAsignarBeneficiario');
+            if (!modalAsignar) return;
+
+            modalAsignar.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const propuestaId = button.getAttribute('data-propuesta-id');
+
+                const form = document.getElementById('formAsignarBeneficiario');
+                const propuestaIdInput = document.getElementById('propuestaIdInput');
+                if (form && propuestaIdInput) {
+                    propuestaIdInput.value = propuestaId;
+                }
+
+                const contenedor = document.getElementById('contenedorSugerencias');
+                if (!contenedor) return;
+                contenedor.innerHTML = '';
+
+                const propuesta = propuestasList ? propuestasList.find(p => p.id === propuestaId) : null;
+                const sugerencias = propuesta && propuesta.necesidadesSugeridas ? propuesta.necesidadesSugeridas : [];
+
+                if (sugerencias.length > 0) {
+                    const sugerenciasPorAlgoritmo = {};
+                    sugerencias.forEach((sug) => {
+                        const algoritmo = sug.tipoAlgoritmoAsignacion ? sug.tipoAlgoritmoAsignacion : 'SIN_ALGORITMO';
+                        if (!sugerenciasPorAlgoritmo[algoritmo]) {
+                            sugerenciasPorAlgoritmo[algoritmo] = [];
+                        }
+                        sugerenciasPorAlgoritmo[algoritmo].push(sug);
+                    });
+
+                    let isFirstOption = true;
+                    Object.keys(sugerenciasPorAlgoritmo).forEach((algoritmo) => {
+                        const algoritmoHtml = `
+                            <div class="mb-3">
+                                <h6 class="fw-bold text-primary mb-2">
+                                    <i class="bi bi-cpu me-1"></i>${algoritmo}
+                                </h6>
+                            </div>
+                        `;
+                        contenedor.insertAdjacentHTML('beforeend', algoritmoHtml);
+
+                        sugerenciasPorAlgoritmo[algoritmo].forEach((sug) => {
+                            const isChecked = isFirstOption ? 'checked' : '';
+                            isFirstOption = false;
+                            const scoreFormatted = sug.score != null ? Number(sug.score).toFixed(1) : '-';
+                            const itemHtml = `
+                                <label class="list-group-item d-flex justify-content-between align-items-center p-3 rounded-3 mb-2 border cursor-pointer">
+                                    <div>
+                                        <div class="fw-bold text-dark">${sug.razonSocialBeneficiario || 'Entidad Beneficiaria'}</div>
+                                        <div class="small text-muted mb-1">${sug.descripcionNecesidad || 'Sin descripción'}</div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="badge bg-success-subtle text-success px-3 py-2">Score: ${scoreFormatted}%</span>
+                                        <input class="form-check-input m-0" type="radio" name="necesidadSugeridaId" value="${sug.id}" ${isChecked} required>
+                                    </div>
+                                </label>
+                            `;
+                            contenedor.insertAdjacentHTML('beforeend', itemHtml);
+                        });
+                    });
+                } else {
+                    contenedor.innerHTML = '<p class="text-muted small text-center py-3">No hay sugerencias disponibles para esta propuesta.</p>';
+                }
+            });
+
+            const formAsignar = document.getElementById('formAsignarBeneficiario');
+            if (formAsignar) {
+                formAsignar.addEventListener('submit', function() {
+                    const modalInstance = bootstrap.Modal.getInstance(modalAsignar);
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    }
+                });
+            }
+        });
+    </script>
+
+</main>
+</body>
+</html>

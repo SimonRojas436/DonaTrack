@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="modal(donacion, listaEstados)" class="modal fade" th:id="'modalTrazabilidad-' + ${donacion.id}" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+
+            <!-- CABECERA CON TÍTULO CENTRADO -->
+            <div class="modal-header border-bottom-0 pb-0 pt-4 px-4 position-relative">
+                <h5 class="modal-title fw-bold text-dark mb-0 w-100 text-center">Trazabilidad</h5>
+                <button type="button" class="btn-close position-absolute end-0 me-4 m-0" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body p-4">
+
+                <style>
+                    .tracking-timeline {
+                        position: relative;
+                        padding-left: 2rem;
+                        list-style: none;
+                    }
+                    .tracking-timeline::before {
+                        content: '';
+                        position: absolute;
+                        top: 10px;
+                        bottom: 10px;
+                        left: 7px;
+                        width: 2px;
+                        background-color: #e9ecef;
+                    }
+                    .tracking-item {
+                        position: relative;
+                        margin-bottom: 1.75rem;
+                    }
+                    .tracking-item:last-child {
+                        margin-bottom: 0;
+                    }
+                    .tracking-item::before {
+                        content: '';
+                        position: absolute;
+                        left: -2rem;
+                        top: 4px;
+                        width: 16px;
+                        height: 16px;
+                        border-radius: 50%;
+                        border: 3px solid #fff;
+                        z-index: 1;
+                    }
+                    /* Ya pasó en el recorrido actual */
+                    .tracking-item.completed::before {
+                        background-color: #198754;
+                        box-shadow: 0 0 0 2px rgba(25, 135, 84, 0.25);
+                    }
+                    /* Estado actual (verde más intenso) */
+                    .tracking-item.current::before {
+                        background-color: #0f5132;
+                        box-shadow: 0 0 0 4px rgba(15, 81, 50, 0.3);
+                    }
+                    /* Estado alternativo actual (fallida / vencida) */
+                    .tracking-item.failed::before {
+                        background-color: #dc3545;
+                        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.25);
+                    }
+                    /* Pendiente / lo que viene (gris) */
+                    .tracking-item.pending::before {
+                        background-color: #dee2e6;
+                        box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.15);
+                    }
+                    .tracking-reason-box {
+                        background-color: #f8f9fa;
+                        border: 1px solid #e9ecef;
+                        border-radius: 0.75rem;
+                        padding: 0.75rem 1rem;
+                        margin-top: 0.5rem;
+                    }
+                </style>
+
+                <!-- LÍNEA DE TIEMPO DE ESTADOS -->
+                <ul class="tracking-timeline m-0"
+                    th:with="
+                        estadosCompletados=${donacion.cambiosEstado != null ? donacion.cambiosEstado.![estado] : null},
+                        codigosEstados=${listaEstados != null ? listaEstados.![codigo] : null},
+                        idxActual=${codigosEstados != null ? codigosEstados.indexOf(donacion.estado) : -1},
+                        esVencida=${donacion.estado == 'VENCIDA'},
+                        esTerminoAlternativo=${donacion.estado == 'ENTREGA_FALLIDA' or esVencida}
+                    ">
+                    <th:block th:each="est, iterStat : ${listaEstados}">
+                        <th:block th:with="
+                            isCompletado=${estadosCompletados != null and #lists.contains(estadosCompletados, est.codigo)},
+                            isActual=${donacion.estado == est.codigo},
+                            isEstadoAlternativo=${est.codigo == 'ENTREGA_FALLIDA' or est.codigo == 'VENCIDA'},
+                            permitidoEnVencida=${est.codigo == 'EN_DEPOSITO' or est.codigo == 'VENCIDA'},
+                            yaPasoEnCicloActual=${!isEstadoAlternativo and idxActual >= 0 and iterStat.index < idxActual},
+                            mostrarItem=${esVencida ? (permitidoEnVencida and (isActual or isCompletado)) : (isEstadoAlternativo ? isActual : (esTerminoAlternativo ? isCompletado : true))},
+                            claseEstado=${(isActual and isEstadoAlternativo) ? 'failed' : (isActual ? 'current' : ((esTerminoAlternativo and isCompletado) or yaPasoEnCicloActual ? 'completed' : 'pending'))},
+                            mostrarDetalle=${esVencida ? (permitidoEnVencida and (isActual or isCompletado)) : ((esTerminoAlternativo and isCompletado) or yaPasoEnCicloActual or isActual)}
+                        ">
+                            <li th:if="${mostrarItem}"
+                                class="tracking-item text-center"
+                                th:classappend="${claseEstado}">
+
+                                <h6 class="fw-bold mb-1"
+                                    th:classappend="${(isActual and isEstadoAlternativo) ? 'text-danger' : (isActual ? 'text-success' : (claseEstado == 'completed' ? 'text-dark' : 'text-muted'))}"
+                                    th:text="${est.descripcion}">
+                                    Nombre Estado
+                                </h6>
+
+                                <th:block th:if="${mostrarDetalle and donacion.cambiosEstado != null}">
+                                    <th:block th:with="cambiosDelEstado=${donacion.cambiosEstado.?[estado == #vars.est.codigo]}">
+                                        <th:block th:if="${cambiosDelEstado != null and !#lists.isEmpty(cambiosDelEstado)}"
+                                                  th:with="ultimoCambio=${cambiosDelEstado[#lists.size(cambiosDelEstado) - 1]}">
+
+                                            <p th:if="${ultimoCambio.fecha != null and !#strings.isEmpty(ultimoCambio.fecha)}"
+                                               class="text-muted mb-2" style="font-size: 0.85rem;"
+                                               th:text="${ultimoCambio.fecha}">2026-10-01 10:00</p>
+
+                                            <div th:if="${ultimoCambio.motivo != null and !#strings.isEmpty(ultimoCambio.motivo)}"
+                                                 class="tracking-reason-box">
+                                                <p class="text-secondary small mb-0">
+                                                    <i class="bi bi-info-circle me-1"></i>
+                                                    <span th:text="${#strings.replace(ultimoCambio.motivo, 'fechaHoraDonacionCreacion', 'fecha de creación')}">Motivo</span>
+                                                </p>
+                                            </div>
+
+                                        </th:block>
+                                    </th:block>
+                                </th:block>
+
+                            </li>
+                        </th:block>
+                    </th:block>
+                </ul>
+
+                <!-- 📸 FORMULARIO PARA CONFIRMAR RECEPCIÓN -->
+                <div sec:authorize="hasRole('BENEFICIARIO')" th:if="${donacion.estado == 'EN_TRASLADO'}" class="mt-4 pt-3 border-top">
+
+                    <div class="alert alert-warning border-0 rounded-3 p-2 mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
+                        <span class="small text-dark">Donación en camino. Adjuntá la foto del recibo para confirmar la recepción.</span>
+                    </div>
+
+                    <form th:action="@{/entregas/confirmar}" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="donacionId" th:value="${donacion.id}">
+
+                        <div th:replace="~{common/fragments/image-uploader :: imageUploader(
+                            inputName='foto',
+                            label='Foto del Comprobante / Bienes',
+                            required=true,
+                            accept='image/*'
+                        )}"></div>
+
+                        <button type="submit" class="btn btn-success w-100 rounded-pill fw-semibold">
+                            <i class="bi bi-box-seam me-1"></i> Confirmar Recepción
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <div class="modal-footer border-top-0 pt-2 pb-4 px-4">
+                <button type="button" class="btn btn-light w-100 rounded-3 fw-semibold border py-2" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

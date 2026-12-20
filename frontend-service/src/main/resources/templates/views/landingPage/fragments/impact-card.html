@@ -1,0 +1,49 @@
+<th:block th:fragment="impactCard(fecha, categoria, subcategoria, titulo, marca, cantidadTexto, extraTexto, modalTarget)">
+    <div class="card border shadow-sm rounded-4 overflow-hidden bg-white h-100 d-flex flex-column justify-content-between">
+
+        <!-- BANDA SUPERIOR OSCURA -->
+        <div class="bg-dark text-white px-4 py-3 d-flex align-items-center justify-content-between gap-2 small fw-semibold">
+            <span class="text-uppercase text-truncate" th:text="${categoria ?: 'Donación'}">Alimentos</span>
+            <span class="flex-shrink-0" th:if="${fecha != null}" th:text="${fecha}">2026-10-03</span>
+        </div>
+
+        <!-- CUERPO BLANCO -->
+        <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
+            <div>
+                <span class="text-muted small d-block mb-1 text-truncate"
+                      th:if="${subcategoria != null}"
+                      th:text="${subcategoria}">Fideos</span>
+
+                <h3 class="h5 fw-bold text-dark mb-1" th:text="${titulo}">Fideos Secos</h3>
+
+                <!-- Se muestra solo si se envió marca (bienes perecederos) -->
+                <p class="text-muted small mb-0 text-truncate"
+                   th:if="${marca != null and !marca.isEmpty()}"
+                   th:text="${marca}">Marolio</p>
+            </div>
+
+            <div>
+                <hr class="my-3" style="border-top: 1.5px dashed #cbd5e1; opacity: 1; background: transparent;">
+
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <div>
+                        <span class="fs-4 fw-bold text-dark lh-1" th:text="${cantidadTexto}">100 paquetes</span>
+                        <span th:if="${extraTexto != null}"
+                              class="d-block text-muted"
+                              style="font-size: 0.72rem;"
+                              th:text="${extraTexto}">+1 más</span>
+                    </div>
+
+                    <!-- BOTÓN NATIVO CON ATRIBUTOS DE MODAL -->
+                    <button type="button"
+                            class="btn btn-dark rounded-pill px-3 btn-sm fw-semibold"
+                            data-bs-toggle="modal"
+                            th:data-bs-target="${modalTarget}">
+                        Ver Detalle
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</th:block>

@@ -1,0 +1,10 @@
+# ===================================================================
+# URLS DE MICROSERVICIOS (Conexión directa sin Gateway)
+# ===================================================================
+
+services:
+  servicio-autenticacion-url: http://localhost:8085/servicio-autenticacion
+  servicio-donaciones-url: http://localhost:8080/servicio-donaciones
+  servicio-notificaciones-url: http://localhost:8081/servicio-notificaciones
+  servicio-incentivos-url: http://localhost:8082/servicio-incentivos
+  servicio-logistica-url: http://localhost:8083/servicio-logistica

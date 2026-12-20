@@ -1,0 +1,13 @@
+<!-- ========================================== -->
+<!-- HEADER MINIMALISTA (Misma altura: 56px)   -->
+<!-- ========================================== -->
+<header th:fragment="minimalHeader">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom border-light-subtle py-1" style="min-height: 56px;">
+        <div class="container-fluid px-lg-5 d-flex align-items-center justify-content-between">
+
+            <!-- Logo con el fragmento brandLogo -->
+            <div th:replace="~{common/fragments/brand-logo :: brandLogo(null)}"></div>
+
+        </div>
+    </nav>
+</header>

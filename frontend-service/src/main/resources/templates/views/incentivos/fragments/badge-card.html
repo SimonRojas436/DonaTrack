@@ -1,0 +1,27 @@
+<div th:fragment="badgeCard(insignia, obtenida)" class="col">
+    <div class="card border-0 shadow-sm rounded-4 h-100 p-3 text-center transition-all d-flex flex-column justify-content-between"
+         th:classappend="${obtenida ? 'bg-white border-start border-warning border-3' : 'opacity-50 bg-light'}">
+
+        <div>
+            <!-- Ícono dinámico -->
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm"
+                 th:classappend="${obtenida ? 'bg-warning bg-opacity-10 text-warning' : 'bg-secondary bg-opacity-10 text-secondary'}"
+                 style="width: 56px; height: 56px;">
+                <i class="bi fs-4" th:classappend="${obtenida ? 'bi-trophy-fill' : 'bi-lock-fill'}"></i>
+            </div>
+
+            <h3 class="h6 fw-bold text-dark mb-1" th:text="${insignia.nombre}">Nombre Insignia</h3>
+            <p class="text-muted small mb-2" th:text="${insignia.descripcion}">Descripción</p>
+        </div>
+
+        <!-- Badge de estado -->
+        <div class="mt-2">
+            <span th:if="${obtenida}" class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-1 small">
+                <i class="bi bi-check-circle-fill me-1"></i>Desbloqueada
+            </span>
+            <span th:unless="${obtenida}" class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 small">
+                <i class="bi bi-lock me-1"></i>Bloqueada
+            </span>
+        </div>
+    </div>
+</div>

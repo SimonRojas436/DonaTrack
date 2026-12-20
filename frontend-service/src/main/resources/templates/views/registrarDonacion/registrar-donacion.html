@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{common/layouts/layout :: main-layout(~{::title}, ~{::main})}">
+<head>
+    <title>Registrar Donación - DonaTrack | UTN Solidaria</title>
+</head>
+
+<body>
+
+<main id="main-content" class="py-5 bg-light">
+
+    <div class="container px-lg-5">
+
+        <!-- HEADER CENTRADO -->
+        <div class="text-center mb-4">
+            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold mb-2">
+                <i class="bi bi-box-seam-fill me-1"></i> Recepción en Depósito
+            </span>
+            <h1 class="display-6 fw-bold text-dark">Registrar Nueva Donación</h1>
+            <p class="text-muted small max-w-xl mx-auto mb-0">
+                Alta auditada de donaciones recibidas presencialmente para su posterior asignación a necesidades.
+            </p>
+        </div>
+
+        <!-- ALERTA GLOBAL DE MENSAJE -->
+        <div th:replace="~{common/fragments/alert :: alertMessage}"></div>
+
+        <!-- ALERTA SI NO HAY CATEGORÍAS O SUBCATEGORÍAS -->
+        <div th:if="${#lists.isEmpty(categorias)}" class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2"></i>
+            <div>
+                <strong>No hay categorías creadas.</strong> Debes crear categorías antes de registrar donaciones.
+            </div>
+        </div>
+        <div th:if="${!#lists.isEmpty(categorias) and #lists.isEmpty(subcategorias)}" class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2"></i>
+            <div>
+                <strong>No hay subcategorías creadas.</strong> Debes crear subcategorías antes de registrar donaciones.
+            </div>
+        </div>
+
+        <!-- ESTRUCTURA Y ALINEACIÓN DE COLUMNAS -->
+        <div class="row g-4 align-items-start justify-content-center">
+
+            <!-- COLUMNA IZQUIERDA: FORMULARIO WIZARD DE 3 PASOS -->
+            <div class="col-12 col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+
+                    <!-- HISTORIAL DE PASOS (3 BARRAS) -->
+                    <div class="mb-4">
+                        <div class="d-flex gap-2 mb-2" id="step-indicators">
+                            <div class="flex-fill rounded-pill bg-success" style="height: 6px;" id="bar-step-1"></div>
+                            <div class="flex-fill rounded-pill bg-secondary-subtle" style="height: 6px;" id="bar-step-2"></div>
+                            <div class="flex-fill rounded-pill bg-secondary-subtle" style="height: 6px;" id="bar-step-3"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small fw-semibold text-muted text-uppercase" id="step-counter">Paso 1 de 3</span>
+                            <span class="badge bg-light text-dark border" id="step-badge">Donante</span>
+                        </div>
+                        <h2 class="h4 fw-bold text-dark mt-2" id="step-title">Identificación del Donante</h2>
+                    </div>
+
+                    <form th:action="@{/dashboard-admin/registrar-donacion}" method="post" enctype="multipart/form-data" id="wizardForm" novalidate>
+
+                        <!-- PASO 1: VERIFICAR DONANTE POR EMAIL -->
+                        <div class="wizard-step" id="step-1">
+                            <input type="hidden" name="donanteId" id="donanteId">
+
+                            <div class="mb-3">
+                                <label for="emailDonante" class="form-label fw-semibold text-dark small">Email del Donante*</label>
+                                <div class="input-group">
+                                    <input type="email" class="form-control" id="emailDonante" placeholder="ejemplo@correo.com">
+                                    <button type="button" class="btn btn-primary px-3 fw-semibold" onclick="validarDonante()">
+                                        <i class="bi bi-search me-1"></i> Buscar
+                                    </button>
+                                </div>
+                                <div class="form-text small" id="msgEmailHelp">Ingresá el email del donante registrado para asociar la donación.</div>
+                            </div>
+
+                            <!-- TARJETA DONANTE ENCONTRADO -->
+                            <div id="cardDonanteConfirmado" class="card border-success bg-success-subtle p-3 mb-3 d-none">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h6 class="fw-bold text-success mb-1" id="nombreDonanteEncontrado">-</h6>
+                                        <small class="text-muted d-block" id="emailDonanteEncontrado">-</small>
+                                    </div>
+                                    <span class="badge bg-success text-white"><i class="bi bi-check-circle-fill me-1"></i> Verificado</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end pt-3 border-top">
+                                <button type="button" id="btnPaso1Siguiente" class="btn btn-success px-4 fw-semibold rounded-3" disabled onclick="nextStep(2)">
+                                    Siguiente <i class="bi bi-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PASO 2: INGRESAR BIENES -->
+                        <div class="wizard-step d-none" id="step-2">
+
+                            <div id="contenedor-bienes">
+                                <div class="bien-item card border rounded-4 p-4 mb-3 bg-light position-relative">
+                                    <button type="button" class="btn-close btn-remove-bien position-absolute top-0 end-0 m-3 d-none" aria-label="Eliminar" onclick="eliminarBien(this)"></button>
+
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label fw-semibold text-dark small">Categoría*</label>
+                                            <select class="form-select categoria-select" required onchange="cargarSubcategorias(this); actualizarPreview()">
+                                                <option value="" disabled selected>Seleccioná categoría</option>
+                                                <option th:each="cat : ${categorias}" th:value="${cat.nombre}" th:text="${cat.nombre}">Categoría</option>
+                                            </select>
+                                            <div class="invalid-feedback small">Seleccioná una categoría.</div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label fw-semibold text-dark small">Subcategoría*</label>
+                                            <select class="form-select subcategoria-select" name="bienes[0].subcategoriaId" disabled required onchange="evaluarCamposDinamicos(this); actualizarPreview()">
+                                                <option value="" disabled selected>Primero elegí categoría</option>
+                                            </select>
+                                            <div class="invalid-feedback small">Seleccioná una subcategoría.</div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label fw-semibold text-dark small">Nombre del Bien*</label>
+                                            <input type="text" class="form-control" name="bienes[0].nombre" placeholder="Ej: Fideos Matarazzo" required oninput="actualizarPreview()">
+                                            <div class="invalid-feedback small">Ingresá el nombre del bien.</div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label fw-semibold text-dark small">Marca*</label>
+                                            <input type="text" class="form-control" name="bienes[0].marca" placeholder="Ej: Lucchetti" required>
+                                            <div class="invalid-feedback small">Ingresá la marca del bien.</div>
+                                        </div>
+
+                                        <!-- Cantidad, Unidad de Medida (asociada a subcategoría) y Estado/Vencimiento -->
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold text-dark small">Cantidad*</label>
+                                            <input type="number" min="1" class="form-control" name="bienes[0].cantidad" placeholder="Ej: 10" required oninput="actualizarPreview()">
+                                            <div class="invalid-feedback small">Ingresá una cantidad válida (mínimo 1).</div>
+                                        </div>
+
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold text-dark small">Unidad de Medida*</label>
+                                            <input type="text" class="form-control bg-light input-unidad-texto" placeholder="Según subcategoría" readonly tabindex="-1">
+                                            <input type="hidden" class="input-unidad-valor" name="bienes[0].unidadMedida" required>
+                                            <div class="invalid-feedback small">Seleccioná una subcategoría para asignar la unidad.</div>
+                                        </div>
+
+                                        <!-- Estado (No Perecederos) -->
+                                        <div class="col-12 col-md-4 campo-estado d-none">
+                                            <label class="form-label fw-semibold text-dark small">Estado del Bien*</label>
+                                            <select class="form-select input-estado" name="bienes[0].estado">
+                                                <option value="" disabled selected>Seleccioná estado</option>
+                                            </select>
+                                            <div class="invalid-feedback small">Seleccioná el estado del bien.</div>
+                                        </div>
+
+                                        <!-- Fecha Vencimiento (Perecederos) -->
+                                        <div class="col-12 col-md-4 campo-vencimiento d-none">
+                                            <label class="form-label fw-semibold text-dark small">Fecha Vencimiento*</label>
+                                            <input type="date" class="form-control input-vencimiento" name="bienes[0].fechaVencimiento">
+                                            <div class="invalid-feedback small">Ingresá la fecha de vencimiento.</div>
+                                        </div>
+
+                                        <!-- ESPECIFICACIONES LOGÍSTICAS -->
+                                        <div class="col-12">
+                                            <div class="p-3 bg-white rounded-3 border">
+                                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                                    <h6 class="fw-bold text-dark mb-0 small">
+                                                        <i class="bi bi-box-seam me-1"></i> Especificaciones Logísticas (por unidad)
+                                                    </h6>
+                                                    <span class="badge bg-light text-muted border fw-normal">Para envío a Logística</span>
+                                                </div>
+
+                                                <div class="row g-3 align-items-end">
+                                                    <div class="col-12 col-md-4">
+                                                        <label class="form-label fw-semibold text-dark small">Peso Unitario (kg)*</label>
+                                                        <input type="number" step="0.01" min="0" class="form-control" name="bienes[0].pesoKg" placeholder="Ej: 0.5" required oninput="actualizarPreview()">
+                                                        <div class="invalid-feedback small">Ingresá el peso en kg.</div>
+                                                    </div>
+
+                                                    <div class="col-12 col-md-8">
+                                                        <label class="form-label fw-semibold text-dark small d-block">Ingreso de Volumen*</label>
+                                                        <div class="btn-group w-100" role="group">
+                                                            <input type="radio" class="btn-check radio-volumen-modo" name="modoVolumen_0" id="modoDirecto_0" value="directo" checked onchange="alternarModoVolumen(this)">
+                                                            <label class="btn btn-outline-primary btn-sm py-2" for="modoDirecto_0">Volumen Directo (m³)</label>
+
+                                                            <input type="radio" class="btn-check radio-volumen-modo" name="modoVolumen_0" id="modoDimensiones_0" value="dimensiones" onchange="alternarModoVolumen(this)">
+                                                            <label class="btn btn-outline-primary btn-sm py-2" for="modoDimensiones_0">Calcular por Dimensiones (cm)</label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-12 campo-volumen-directo">
+                                                        <label class="form-label fw-semibold text-dark small">Volumen Unitario (m³)*</label>
+                                                        <input type="number" step="0.0001" min="0" class="form-control input-volumen-m3" name="bienes[0].volumenM3" placeholder="Ej: 0.002" required oninput="actualizarPreview()">
+                                                        <div class="invalid-feedback small">Ingresá el volumen unitario en m³.</div>
+                                                    </div>
+
+                                                    <div class="col-12 campo-dimensiones d-none">
+                                                        <div class="row g-2">
+                                                            <div class="col-4">
+                                                                <label class="form-label fw-semibold text-dark small">Alto (cm)*</label>
+                                                                <input type="number" step="0.1" min="0" class="form-control input-alto" name="bienes[0].altoCm" placeholder="Alto" oninput="calcularVolumenAuto(this); actualizarPreview()">
+                                                                <div class="invalid-feedback small">Requerido.</div>
+                                                            </div>
+                                                            <div class="col-4">
+                                                                <label class="form-label fw-semibold text-dark small">Ancho (cm)*</label>
+                                                                <input type="number" step="0.1" min="0" class="form-control input-ancho" name="bienes[0].anchoCm" placeholder="Ancho" oninput="calcularVolumenAuto(this); actualizarPreview()">
+                                                                <div class="invalid-feedback small">Requerido.</div>
+                                                            </div>
+                                                            <div class="col-4">
+                                                                <label class="form-label fw-semibold text-dark small">Largo (cm)*</label>
+                                                                <input type="number" step="0.1" min="0" class="form-control input-largo" name="bienes[0].largoCm" placeholder="Largo" oninput="calcularVolumenAuto(this); actualizarPreview()">
+                                                                <div class="invalid-feedback small">Requerido.</div>
+                                                            </div>
+                                                            <div class="col-12 mt-2">
+                                                                <div class="p-2 bg-light rounded text-muted small border">
+                                                                    <i class="bi bi-calculator me-1"></i> Volumen Unitario Calculado:
+                                                                    <strong class="text-success span-volumen-calculado">0.0000</strong> m³
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold text-dark small">Descripción del Bien*</label>
+                                            <input type="text" class="form-control" name="bienes[0].descripcion" placeholder="Ej: Paquete de 500g" required oninput="actualizarPreview()">
+                                            <div class="invalid-feedback small">Ingresá una descripción para el bien.</div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div th:replace="~{common/fragments/image-uploader :: imageUploader(
+                                                inputName='bienes[0].foto',
+                                                label='Foto del Bien (opcional)',
+                                                required=false,
+                                                accept='image/*'
+                                            )}"></div>
+                                            <div class="form-text small">Dejá este campo vacío si no tenés una foto (JPG, PNG).</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-center my-3">
+                                <button type="button" class="btn btn-success rounded-circle p-0 shadow" style="width: 45px; height: 45px;" onclick="agregarBien()" title="Agregar otro bien">
+                                    <i class="bi bi-plus-lg fs-4"></i>
+                                </button>
+                                <span class="d-block small text-muted mt-1">Agregar otro bien</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between pt-3 border-top">
+                                <button type="button" class="btn btn-donatrack-outline px-4 fw-semibold rounded-3" onclick="nextStep(1)">
+                                    <i class="bi bi-arrow-left me-2"></i> Anterior
+                                </button>
+                                <button type="button" class="btn btn-success px-4 fw-semibold rounded-3" onclick="nextStep(3)">
+                                    Siguiente <i class="bi bi-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PASO 3: CONFIRMACIÓN -->
+                        <div class="wizard-step d-none" id="step-3">
+                            <div class="mb-4">
+                                <label for="descripcion" class="form-label fw-semibold text-dark small">Descripción General de la Donación*</label>
+                                <textarea class="form-control" id="descripcion" name="descripcion" rows="4" placeholder="Resumen de la donación recibida o detalles particulares..." required oninput="actualizarPreview(); toggleSubmitButton()"></textarea>
+                                <div class="invalid-feedback small">Ingresá una descripción general para la donación.</div>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 border mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="checkDeposito" required onchange="toggleSubmitButton()">
+                                    <label class="form-check-label small text-muted" for="checkDeposito">
+                                        Declaro que la información ingresada corresponde a una donación presentada en el depósito el día de la fecha.
+                                    </label>
+                                    <div class="invalid-feedback small">Debés declarar el ingreso en depósito para registrar la donación.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between pt-3 border-top">
+                                <button type="button" class="btn btn-donatrack-outline px-4 fw-semibold rounded-3" onclick="nextStep(2)">
+                                    <i class="bi bi-arrow-left me-2"></i> Anterior
+                                </button>
+                                <button type="submit" id="btnSubmitDonacion" class="btn btn-success px-4 fw-semibold rounded-3" disabled>
+                                    <i class="bi bi-cloud-upload me-2"></i> Subir Donación
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- VISTA PREVIA -->
+            <div class="col-12 col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 2rem;">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-success-subtle text-success fw-semibold">
+                            <i class="bi bi-eye-fill me-1"></i> Vista Previa
+                        </span>
+                        <small class="text-muted">Actualización directa</small>
+                    </div>
+
+                    <div class="card border rounded-4 p-3 bg-light">
+                        <div class="mb-3 border-bottom pb-2">
+                            <span class="d-block small text-muted">Donante:</span>
+                            <strong class="text-dark d-block text-break" id="prevNombreDonante">Sin seleccionar</strong>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="d-block small text-muted mb-1">Bienes a Ingresar:</span>
+                            <ul class="list-group list-group-flush small rounded-3" id="prevListaBienes">
+                                <li class="list-group-item text-muted bg-white">Sin bienes cargados</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <span class="d-block small text-muted">Descripción General:</span>
+                            <p class="text-secondary small mb-0" id="prevDescripcionGeneral">
+                                La descripción general se visualizará aquí...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const subcategoriasDTOs = /*[[${subcategorias}]]*/ [];
+        const estadosBienDTOs = /*[[${estadosBien}]]*/ [];
+        const unidadesMedidaDTOs = /*[[${unidadesMedida}]]*/ [];
+        /*]]>*/
+
+        let bienCount = 1;
+
+        async function validarDonante() {
+            const emailInput = document.getElementById('emailDonante');
+            const email = emailInput.value.trim();
+            const msgHelp = document.getElementById('msgEmailHelp');
+            const cardConfirm = document.getElementById('cardDonanteConfirmado');
+            const btnSiguiente = document.getElementById('btnPaso1Siguiente');
+
+            if (!email) {
+                msgHelp.textContent = 'Por favor ingresá un email válido.';
+                msgHelp.className = 'form-text small text-danger';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/dashboard-admin/registrar-donacion/buscar-donante?email=${encodeURIComponent(email)}`);
+                if (response.ok) {
+                    const donante = await response.json();
+
+                    const idEncontrado = donante.id !== undefined ? donante.id : (donante.idDonante || donante.usuarioId || donante.idUsuario);
+                    document.getElementById('donanteId').value = idEncontrado || '';
+
+                    const nombreMostrar = donante.nombre
+                        ? `${donante.nombre} ${donante.apellido || ''}`.trim()
+                        : (donante.razonSocial || donante.nombreUsuario || email);
+
+                    document.getElementById('nombreDonanteEncontrado').textContent = nombreMostrar;
+                    document.getElementById('emailDonanteEncontrado').textContent = donante.email || email;
+                    document.getElementById('prevNombreDonante').textContent = `${nombreMostrar} (${donante.email || email})`;
+
+                    cardConfirm.classList.remove('d-none');
+                    btnSiguiente.disabled = false;
+                    msgHelp.textContent = 'Donante verificado correctamente.';
+                    msgHelp.className = 'form-text small text-success';
+                } else if (response.status === 404) {
+                    cardConfirm.classList.add('d-none');
+                    btnSiguiente.disabled = true;
+                    document.getElementById('donanteId').value = '';
+                    document.getElementById('prevNombreDonante').textContent = 'Sin seleccionar';
+                    msgHelp.textContent = 'No se encontró ningún donante registrado con ese email.';
+                    msgHelp.className = 'form-text small text-danger';
+                } else {
+                    let mensajeServicio = 'En este momento está función no se encuentra disponible inténtelo más tarde';
+                    try {
+                        const errorData = await response.json();
+                        if (errorData && errorData.mensaje) {
+                            mensajeServicio = errorData.mensaje;
+                        }
+                    } catch (_) {}
+                    cardConfirm.classList.add('d-none');
+                    btnSiguiente.disabled = true;
+                    document.getElementById('donanteId').value = '';
+                    document.getElementById('prevNombreDonante').textContent = 'Sin seleccionar';
+                    msgHelp.textContent = mensajeServicio;
+                    msgHelp.className = 'form-text small text-danger';
+                }
+            } catch (err) {
+                console.error('Error al validar donante:', err);
+                cardConfirm.classList.add('d-none');
+                btnSiguiente.disabled = true;
+                document.getElementById('donanteId').value = '';
+                document.getElementById('prevNombreDonante').textContent = 'Sin seleccionar';
+                msgHelp.textContent = 'En este momento está función no se encuentra disponible inténtelo más tarde';
+                msgHelp.className = 'form-text small text-danger';
+            }
+        }
+
+        function alternarModoVolumen(radio) {
+            const container = radio.closest('.bien-item');
+            const campoDirecto = container.querySelector('.campo-volumen-directo');
+            const campoDimensiones = container.querySelector('.campo-dimensiones');
+            const inputVolumen = container.querySelector('.input-volumen-m3');
+            const inputAlto = container.querySelector('.input-alto');
+            const inputAncho = container.querySelector('.input-ancho');
+            const inputLargo = container.querySelector('.input-largo');
+
+            if (radio.value === 'directo') {
+                campoDirecto.classList.remove('d-none');
+                campoDimensiones.classList.add('d-none');
+
+                inputVolumen.required = true;
+                inputVolumen.disabled = false;
+
+                inputAlto.required = false;
+                inputAncho.required = false;
+                inputLargo.required = false;
+                inputAlto.disabled = true;
+                inputAncho.disabled = true;
+                inputLargo.disabled = true;
+            } else {
+                campoDirecto.classList.add('d-none');
+                campoDimensiones.classList.remove('d-none');
+
+                inputVolumen.required = false;
+                inputVolumen.disabled = true;
+
+                inputAlto.required = true;
+                inputAncho.required = true;
+                inputLargo.required = true;
+                inputAlto.disabled = false;
+                inputAncho.disabled = false;
+                inputLargo.disabled = false;
+            }
+            actualizarPreview();
+        }
+
+        function calcularVolumenAuto(input) {
+            const container = input.closest('.bien-item');
+            const alto = parseFloat(container.querySelector('.input-alto').value) || 0;
+            const ancho = parseFloat(container.querySelector('.input-ancho').value) || 0;
+            const largo = parseFloat(container.querySelector('.input-largo').value) || 0;
+
+            // (cm * cm * cm) / 1.000.000 = m3
+            const volumenM3 = (alto * ancho * largo) / 1000000.0;
+            container.querySelector('.span-volumen-calculado').textContent = volumenM3.toFixed(4);
+        }
+
+        function nextStep(step) {
+            const currentStepNum = step > 1 ? step - 1 : 1;
+            const currentStepEl = document.getElementById('step-' + currentStepNum);
+
+            if (step > currentStepNum && currentStepEl) {
+                if (currentStepNum === 1) {
+                    const donanteId = document.getElementById('donanteId').value;
+                    if (!donanteId) {
+                        const msgHelp = document.getElementById('msgEmailHelp');
+                        msgHelp.textContent = 'Debés buscar y verificar un donante por email antes de continuar.';
+                        msgHelp.className = 'form-text small text-danger';
+                        return;
+                    }
+                } else {
+                    let esPasoValido = true;
+                    const inputs = currentStepEl.querySelectorAll('input:not([type="hidden"]), select, textarea');
+
+                    inputs.forEach(input => {
+                        if (!input.disabled && !input.checkValidity()) {
+                            esPasoValido = false;
+                        }
+                    });
+
+                    currentStepEl.classList.add('was-validated');
+
+                    if (!esPasoValido) {
+                        return;
+                    }
+                }
+            }
+
+            document.querySelectorAll('.wizard-step').forEach(el => el.classList.add('d-none'));
+            document.getElementById('step-' + step).classList.remove('d-none');
+
+            const titles = ["Identificación del Donante", "Carga de Bienes por Subcategoría", "Confirmación y Depósito"];
+            const badges = ["Donante", "Bienes", "Finalización"];
+
+            document.getElementById('step-counter').textContent = `Paso ${step} de 3`;
+            document.getElementById('step-title').textContent = titles[step - 1];
+            document.getElementById('step-badge').textContent = badges[step - 1];
+
+            for (let i = 1; i <= 3; i++) {
+                const bar = document.getElementById('bar-step-' + i);
+                bar.className = i <= step ? "flex-fill rounded-pill bg-success" : "flex-fill rounded-pill bg-secondary-subtle";
+            }
+        }
+
+        function cargarSubcategorias(selectCat) {
+            const container = selectCat.closest('.bien-item');
+            const subSelect = container.querySelector('.subcategoria-select');
+            const unidadTexto = container.querySelector('.input-unidad-texto');
+            const unidadValor = container.querySelector('.input-unidad-valor');
+            const campoEstado = container.querySelector('.campo-estado');
+            const campoVenc = container.querySelector('.campo-vencimiento');
+            const categoriaSeleccionada = selectCat.value;
+
+            subSelect.innerHTML = '<option value="" disabled selected>Seleccioná subcategoría</option>';
+            const filtradas = subcategoriasDTOs.filter(s => s.categoria === categoriaSeleccionada);
+
+            filtradas.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub.id;
+                opt.textContent = sub.nombre;
+                subSelect.appendChild(opt);
+            });
+
+            // Se habilita recién cuando hay una categoría seleccionada
+            subSelect.disabled = !categoriaSeleccionada;
+
+            // Reinicia la unidad de medida y los campos dependientes hasta que se elija subcategoría
+            if (unidadTexto) {
+                unidadTexto.value = '';
+                unidadTexto.placeholder = 'Según subcategoría';
+            }
+            if (unidadValor) {
+                unidadValor.value = '';
+            }
+            if (campoEstado) campoEstado.classList.add('d-none');
+            if (campoVenc) campoVenc.classList.add('d-none');
+        }
+
+        function evaluarCamposDinamicos(selectSub) {
+            const container = selectSub.closest('.bien-item');
+            const subcategoriaId = selectSub.value;
+
+            const subDTO = subcategoriasDTOs.find(s => String(s.id) === String(subcategoriaId));
+            if (!subDTO) return;
+
+            const campoEstado = container.querySelector('.campo-estado');
+            const inputEstado = container.querySelector('.input-estado');
+            const campoVenc = container.querySelector('.campo-vencimiento');
+            const inputVenc = container.querySelector('.input-vencimiento');
+            const unidadTexto = container.querySelector('.input-unidad-texto');
+            const unidadValor = container.querySelector('.input-unidad-valor');
+
+            // Asigna ÚNICAMENTE la unidad de medida asociada a la subcategoría
+            if (unidadTexto && unidadValor) {
+                const codigoUnidad = (typeof subDTO.unidadMedida === 'object' && subDTO.unidadMedida !== null)
+                    ? (subDTO.unidadMedida.codigo || subDTO.unidadMedida.name)
+                    : subDTO.unidadMedida;
+
+                if (codigoUnidad) {
+                    let textoUnidad = subDTO.unidadMedidaDescripcion
+                        || (typeof subDTO.unidadMedida === 'object' && subDTO.unidadMedida !== null ? subDTO.unidadMedida.descripcion : null);
+
+                    if (!textoUnidad && Array.isArray(unidadesMedidaDTOs)) {
+                        const unidadObj = unidadesMedidaDTOs.find(u => (u.codigo || u) === codigoUnidad);
+                        textoUnidad = unidadObj ? (unidadObj.descripcion || unidadObj.codigo || unidadObj) : codigoUnidad;
+                    }
+
+                    unidadValor.value = codigoUnidad;
+                    unidadTexto.value = textoUnidad || codigoUnidad;
+                } else {
+                    unidadValor.value = '';
+                    unidadTexto.value = '';
+                    unidadTexto.placeholder = 'Sin unidad asociada';
+                }
+            }
+
+            if (subDTO.perecedera) {
+                campoVenc.classList.remove('d-none');
+                inputVenc.disabled = false;
+                inputVenc.required = true;
+                inputVenc.min = fechaMinimaVencimiento();
+                inputVenc.classList.remove('is-invalid');
+                inputVenc.setCustomValidity('');
+                actualizarMensajeVencimiento(inputVenc);
+
+                campoEstado.classList.add('d-none');
+                inputEstado.disabled = true;
+                inputEstado.required = false;
+                inputEstado.value = "";
+            } else {
+                campoEstado.classList.remove('d-none');
+                inputEstado.disabled = false;
+                inputEstado.required = true;
+
+                inputEstado.innerHTML = '<option value="" disabled selected>Seleccioná estado</option>';
+                estadosBienDTOs.forEach(est => {
+                    const opt = document.createElement('option');
+                    opt.value = est.codigo || est;
+                    opt.textContent = est.descripcion || est;
+                    inputEstado.appendChild(opt);
+                });
+
+                campoVenc.classList.add('d-none');
+                inputVenc.disabled = true;
+                inputVenc.required = false;
+                inputVenc.removeAttribute('min');
+                inputVenc.value = "";
+                inputVenc.classList.remove('is-invalid');
+                inputVenc.setCustomValidity('');
+                actualizarMensajeVencimiento(inputVenc);
+            }
+
+            actualizarPreview();
+        }
+
+        function fechaMinimaVencimiento() {
+            const manana = new Date();
+            manana.setDate(manana.getDate() + 1);
+            const yyyy = manana.getFullYear();
+            const mm = String(manana.getMonth() + 1).padStart(2, '0');
+            const dd = String(manana.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function actualizarMensajeVencimiento(input) {
+            const feedback = input.closest('.col-12') ? input.closest('.col-12').querySelector('.invalid-feedback') : null;
+            if (!feedback) return;
+            if (input.validity.valueMissing) {
+                feedback.textContent = 'Ingresá la fecha de vencimiento.';
+            } else if (input.validity.rangeUnderflow) {
+                feedback.textContent = 'La fecha de vencimiento debe ser posterior a la fecha actual.';
+            } else {
+                feedback.textContent = 'Ingresá la fecha de vencimiento.';
+            }
+        }
+
+        document.addEventListener('input', function (event) {
+            if (event.target.classList && event.target.classList.contains('input-vencimiento')) {
+                actualizarMensajeVencimiento(event.target);
+            }
+        });
+
+        document.addEventListener('change', function (event) {
+            if (event.target.classList && event.target.classList.contains('input-vencimiento')) {
+                actualizarMensajeVencimiento(event.target);
+            }
+        });
+
+        function agregarBien() {
+            const contenedor = document.getElementById('contenedor-bienes');
+            const primerBien = contenedor.querySelector('.bien-item');
+            const nuevoBien = primerBien.cloneNode(true);
+
+            const btnRemove = nuevoBien.querySelector('.btn-remove-bien');
+            if (btnRemove) {
+                btnRemove.classList.remove('d-none');
+            }
+
+            nuevoBien.querySelectorAll('input, select, textarea').forEach(el => {
+                if (el.type !== 'radio') {
+                    el.value = '';
+                }
+                el.classList.remove('is-invalid', 'is-valid');
+            });
+
+            // Deja subcategoría deshabilitada y unidad vacía hasta que elija categoría
+            const subSelect = nuevoBien.querySelector('.subcategoria-select');
+            if (subSelect) {
+                subSelect.innerHTML = '<option value="" disabled selected>Primero elegí categoría</option>';
+                subSelect.disabled = true;
+            }
+
+            const unidadTexto = nuevoBien.querySelector('.input-unidad-texto');
+            if (unidadTexto) {
+                unidadTexto.value = '';
+                unidadTexto.placeholder = 'Según subcategoría';
+            }
+
+            const unidadValor = nuevoBien.querySelector('.input-unidad-valor');
+            if (unidadValor) {
+                unidadValor.value = '';
+            }
+
+            nuevoBien.querySelector('.campo-estado').classList.add('d-none');
+            nuevoBien.querySelector('.campo-vencimiento').classList.add('d-none');
+            nuevoBien.querySelector('.span-volumen-calculado').textContent = '0.0000';
+
+            contenedor.appendChild(nuevoBien);
+            bienCount++;
+            reindexarBienes();
+
+            const radioDirecto = nuevoBien.querySelector('.radio-volumen-modo[value="directo"]');
+            if (radioDirecto) {
+                radioDirecto.checked = true;
+                alternarModoVolumen(radioDirecto);
+            }
+
+            actualizarPreview();
+        }
+
+        function eliminarBien(btn) {
+            const item = btn.closest('.bien-item');
+            item.remove();
+            reindexarBienes();
+            actualizarPreview();
+        }
+
+        function reindexarBienes() {
+            const bienes = document.querySelectorAll('.bien-item');
+            bienes.forEach((item, index) => {
+                item.querySelectorAll('input, select, textarea').forEach(el => {
+                    if (el.name && el.name.startsWith('bienes')) {
+                        el.name = el.name.replace(/\[\d+\]/, `[${index}]`);
+                    }
+                });
+
+                const radioDirecto = item.querySelector('.radio-volumen-modo[value="directo"]');
+                const radioDim = item.querySelector('.radio-volumen-modo[value="dimensiones"]');
+                const labelDirecto = item.querySelector('label[for^="modoDirecto"]');
+                const labelDim = item.querySelector('label[for^="modoDimensiones"]');
+
+                if (radioDirecto && radioDim) {
+                    radioDirecto.name = `modoVolumen_${index}`;
+                    radioDirecto.id = `modoDirecto_${index}`;
+                    if (labelDirecto) labelDirecto.setAttribute('for', `modoDirecto_${index}`);
+
+                    radioDim.name = `modoVolumen_${index}`;
+                    radioDim.id = `modoDimensiones_${index}`;
+                    if (labelDim) labelDim.setAttribute('for', `modoDimensiones_${index}`);
+                }
+            });
+            bienCount = bienes.length;
+        }
+
+        function actualizarPreview() {
+            const bienesList = document.getElementById('prevListaBienes');
+            bienesList.innerHTML = "";
+
+            const items = document.querySelectorAll('.bien-item');
+            let vacio = true;
+
+            items.forEach((item) => {
+                const nombreInput = item.querySelector('input[name*="nombre"]')?.value;
+                const cant = item.querySelector('input[name*="cantidad"]')?.value;
+                const peso = item.querySelector('input[name*="pesoKg"]')?.value;
+                const unidadText = item.querySelector('.input-unidad-texto')?.value || '';
+
+                if (nombreInput || cant) {
+                    vacio = false;
+                    const li = document.createElement('li');
+                    li.className = "list-group-item bg-white d-flex justify-content-between align-items-center";
+                    const pesoText = peso ? ` (${peso} kg/u)` : '';
+                    const unidadMostrar = (unidadText && unidadText !== 'Según subcategoría') ? unidadText : '';
+                    li.innerHTML = `<span><strong>${nombreInput || 'Bien sin nombre'}</strong><small class="text-muted d-block">${pesoText}</small></span>
+                        <span class="badge bg-success">${cant || '0'} ${unidadMostrar}</span>`;
+                    bienesList.appendChild(li);
+                }
+            });
+
+            if (vacio) {
+                bienesList.innerHTML = '<li class="list-group-item text-muted bg-white">Sin bienes cargados</li>';
+            }
+
+            const descInput = document.getElementById('descripcion');
+            const descValue = descInput ? descInput.value : '';
+            document.getElementById('prevDescripcionGeneral').textContent = descValue || "La descripción general se visualizará aquí...";
+        }
+
+        function toggleSubmitButton() {
+            const checkDeposito = document.getElementById('checkDeposito');
+            const descripcion = document.getElementById('descripcion');
+            const btnSubmit = document.getElementById('btnSubmitDonacion');
+            btnSubmit.disabled = !checkDeposito.checked || !descripcion.value.trim();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            actualizarPreview();
+
+            const form = document.getElementById('wizardForm');
+            if (form) {
+                form.addEventListener('submit', function (event) {
+                    this.querySelectorAll('.input-vencimiento').forEach(actualizarMensajeVencimiento);
+
+                    if (!this.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        this.classList.add('was-validated');
+
+                        const primeroInvalido = this.querySelector(':invalid');
+                        if (primeroInvalido) {
+                            const pasoInvalido = primeroInvalido.closest('.wizard-step');
+                            if (pasoInvalido) {
+                                const stepNum = parseInt(pasoInvalido.id.replace('step-', ''));
+                                if (stepNum) {
+                                    nextStep(stepNum);
+                                    primeroInvalido.focus();
+                                }
+                            }
+                        }
+                        return;
+                    }
+
+                    this.querySelectorAll('input:disabled, select:disabled').forEach(el => {
+                        el.disabled = false;
+                    });
+                });
+            }
+        });
+    </script>
+
+</main>
+</body>
+</html>

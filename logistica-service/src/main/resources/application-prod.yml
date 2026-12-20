@@ -1,0 +1,43 @@
+# ===================================================================
+# PERSISTENCIA DE DATOS (MongoDB)
+# ===================================================================
+
+spring:
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://mongo:27017/logistica_database}
+
+  # ===================================================================
+  # BROKER Y MENSAJERÍA ASINCRÓNICA (RabbitMQ)
+  # ===================================================================
+
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:rabbitmq}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME}
+    password: ${SPRING_RABBITMQ_PASSWORD}
+
+# ===================================================================
+# URL PÚBLICA DE SEGUIMIENTO (frontend en red Docker)
+# ===================================================================
+
+tpa:
+  frontend:
+    tracking-url: ${FRONTEND_TRACKING_URL:http://frontend-service:8084/seguimiento}
+
+# ===================================================================
+# SERVICE REGISTRY (Eureka deshabilitado en despliegue Docker)
+# ===================================================================
+
+eureka:
+  client:
+    enabled: false
+
+# ===================================================================
+# TRAZABILIDAD (Zipkin en red Docker)
+# ===================================================================
+
+management:
+  tracing:
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN_URL:http://zipkin:9411/api/v2/spans}

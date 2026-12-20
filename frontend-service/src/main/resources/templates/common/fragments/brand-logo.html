@@ -1,0 +1,10 @@
+<!-- FRAGMENTO REUTILIZABLE DE BRAND / LOGO -->
+<a th:fragment="brandLogo(customClass)"
+   class="navbar-brand fw-bold d-flex align-items-center gap-2"
+   th:classappend="${customClass ?: ''}"
+   th:href="@{/}">
+    <span class="badge bg-dark rounded-circle p-1 d-inline-flex align-items-center justify-content-center logo-icon">
+        <i class="bi bi-box-seam-fill text-white fs-6"></i>
+    </span>
+    <span>DonaTrack</span>
+</a>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:fragment="leaflet-resources">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+      footer { display: none !important; }
+      .leaflet-popup-content-wrapper {
+        padding: 0 !important;
+        border-radius: 1rem !important;
+        overflow: hidden;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15) !important;
+      }
+      .leaflet-popup-content {
+        margin: 0 !important;
+        width: 280px !important;
+      }
+    </style>
+  </th:block>
+</head>
+</html>

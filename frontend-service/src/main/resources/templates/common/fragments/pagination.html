@@ -1,0 +1,30 @@
+<!-- fragments/pagination.html -->
+<div th:fragment="pagination(baseUrl, currentPage, totalPages, ariaLabel, marginTopClass)"
+     th:if="${totalPages > 1}"
+     class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-3 border-top gap-2"
+     th:classappend="${marginTopClass != null ? marginTopClass : 'mt-3'}">
+
+    <!-- TEXTO INFORMATIVO -->
+    <span class="small text-muted" th:text="|Mostrando página ${currentPage + 1} de ${totalPages}|">
+        Mostrando página 1 de 1
+    </span>
+
+    <!-- NAV DE NAVEGACIÓN -->
+    <nav th:aria-label="${ariaLabel != null ? ariaLabel : 'Navegación de páginas'}">
+        <ul class="pagination pagination-sm mb-0">
+            <!-- BOTÓN ANTERIOR -->
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{${baseUrl}(page=${currentPage - 1})}">
+                    <i class="bi bi-chevron-left me-1"></i>Anterior
+                </a>
+            </li>
+
+            <!-- BOTÓN SIGUIENTE -->
+            <li class="page-item" th:classappend="${currentPage + 1 == totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{${baseUrl}(page=${currentPage + 1})}">
+                    Siguiente<i class="bi bi-chevron-right ms-1"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>

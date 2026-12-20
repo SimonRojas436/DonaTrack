@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="asignarModal" class="modal fade" id="modalAsignarBeneficiario" tabindex="-1" aria-labelledby="modalAsignarBeneficiarioLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="modalAsignarBeneficiarioLabel">
+                    <i class="bi bi-person-check me-2 text-primary"></i>Asignar Entidad Beneficiaria
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <!-- ACCIÓN CON THIMELAEF (th:action) -->
+                <form id="formAsignarBeneficiario" th:action="@{/dashboard-admin/asignaciones/aceptar}" method="post">
+                    <input type="hidden" name="propuestaId" id="propuestaIdInput">
+
+                    <div class="alert alert-info small rounded-3 border-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        El algoritmo de selección sugiere las mejores entidades beneficiarias y su nivel de coincidencia (score). Seleccione una opción para confirmar.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Opciones Sugeridas por el Algoritmo</label>
+                        <div id="contenedorSugerencias" class="list-group gap-2">
+                            <!-- Se renderiza dinámicamente mediante JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end mt-4 pt-2 border-top">
+                        <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary rounded-3">
+                            <i class="bi bi-check-circle me-1"></i>Confirmar Asignación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
